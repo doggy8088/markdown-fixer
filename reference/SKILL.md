@@ -28,6 +28,9 @@ node .agents/skills/markdown-autocorrect/scripts/markdown-fixer.mjs --check --ig
 # 標題與清單相鄰時補空行（MDX033，預設停用）
 node .agents/skills/markdown-autocorrect/scripts/markdown-fixer.mjs --write --heading-list-blank-lines notes.md
 
+# 中英混排空格與圓括號（MDX091，預設停用）
+node .agents/skills/markdown-autocorrect/scripts/markdown-fixer.mjs --write --cjk-typography notes.md
+
 # CI 用的 JSON
 node .agents/skills/markdown-autocorrect/scripts/markdown-fixer.mjs --check --json docs/
 
@@ -77,11 +80,11 @@ node .agents/skills/markdown-autocorrect/scripts/markdown-fixer.mjs --list-rules
 
 ## 安全契約
 
-- 只改 Markdown 語法，不改意思、不改措辭、不重新排版段落。
+- 預設只修 Markdown 語法。明確啟用 MDX091 時，才整理正文的中英混排。所有模式都保留文章意思與措辭。
 - 不動 fenced code、inline code、frontmatter、數學式、URL、raw HTML、連結目的地。兩個行尾空格視為刻意換行，會保留。
 - 不發明 image alt text、連結目標、標題層級或表格內容。
 - 不確定的地方留給人判斷；report-only 規則不會被 `--write` 套用。
-- 修正不得改變渲染結果：在引言或清單裡補空行時帶上相同的容器前綴（例如 `>`），無法保持結構時就不修。
+- 語法排版修正應保留渲染結果。MDX091 會改變讀者看得到的空格與括號字形。在引言或清單裡補空行時帶上相同的容器前綴（例如 `>`），無法保持結構時就不修。
 - `MDX081`、`MDX083`、`MDX053`、`MDX085`、`MDX086`，以及「修正後會把 `---` 變成 frontmatter」的情況，會讓檔案保持原樣並回報原因；這是刻意的安全拒絕，不是 bug。blocking 規則即使被 `--ignore-rule` 點名，也不會放行寫入。
 - 這個工具是行導向的啟發式檢查器，不是完整 CommonMark parser。跨行的 inline 結構、MDX/JSX、複雜 YAML 不會被完整解析。
 

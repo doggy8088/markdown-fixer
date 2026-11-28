@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX031/negative.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -81,6 +81,34 @@
       "options": {
         "maxQuoteDepth": 3,
         "onLimit": "ignore"
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 巢狀清單\n\n- 第一層\n  * 第二層用不同符號\n  * 第二層\n- 第一層\n\n分隔段落。\n\n* 另一份清單\n* 用星號\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 巢狀清單\n\n- 第一層\n  * 第二層用不同符號\n  * 第二層\n- 第一層\n\n分隔段落。\n\n* 另一份清單\n* 用星號\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
       },
       "diagnose": [],
       "fix": {

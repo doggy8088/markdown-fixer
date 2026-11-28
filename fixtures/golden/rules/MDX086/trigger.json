@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX086/trigger.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -184,6 +184,53 @@
         "changed": true,
         "refused": false,
         "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX086",
+          "name": "resource-limit",
+          "severity": "error",
+          "fixable": false,
+          "line": 3,
+          "column": 1,
+          "message": "Blockquote nesting depth 33 exceeds the limit of 32. Reduce the nesting, raise --max-quote-depth (0 = no limit), or use --on-limit ignore to leave such lines untouched."
+        },
+        {
+          "rule": "MDX010",
+          "name": "atx-missing-space",
+          "severity": "warning",
+          "fixable": true,
+          "line": 5,
+          "column": 3,
+          "message": "Add a space after the heading marker: \"## \" rather than \"##\"."
+        }
+      ],
+      "fix": {
+        "text": "# 深層引言\n\n> > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > 三十三層的引言超過預設上限。\n\n##標題缺空白\n",
+        "changed": false,
+        "refused": true,
+        "reason": "Blockquote nesting depth 33 exceeds the limit of 32. Reduce the nesting, raise --max-quote-depth (0 = no limit), or use --on-limit ignore to leave such lines untouched."
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 深層引言\n\n> > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > 三十三層的引言超過預設上限。\n\n##標題缺空白\n",
+        "changed": false,
+        "refused": true,
+        "reason": "Blockquote nesting depth 33 exceeds the limit of 32. Reduce the nesting, raise --max-quote-depth (0 = no limit), or use --on-limit ignore to leave such lines untouched."
       }
     }
   ]

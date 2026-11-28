@@ -57,7 +57,7 @@ fn quote_open_of(close: u16) -> Option<u16> {
 }
 
 /// JS `isEmphasisProseLine`。
-fn is_emphasis_prose_line(line: &[u16], info: &LineInfo) -> bool {
+pub(crate) fn is_emphasis_prose_line(line: &[u16], info: &LineInfo) -> bool {
     !is_blank(line) && !is_protected_line(info) && !info.fence
 }
 
@@ -71,10 +71,21 @@ fn starts_inline_block_boundary(line: &[u16]) -> bool {
 
 /// JS `forEachEmphasisParagraph`：回傳每個段落的 `(from, to)`（含）。
 fn emphasis_paragraphs(lines: &[JsString], info: &[LineInfo]) -> Vec<(usize, usize)> {
-    let prose = |i: usize| {
-        info.get(i)
-            .is_some_and(|inf| is_emphasis_prose_line(&lines[i], inf))
-    };
+    inline_paragraphs(
+        lines,
+        info,
+        |next, _| starts_inline_block_boundary(next),
+        is_emphasis_prose_line,
+    )
+}
+
+pub(crate) fn inline_paragraphs(
+    lines: &[JsString],
+    info: &[LineInfo],
+    starts_boundary: impl Fn(&[u16], &[u16]) -> bool,
+    is_prose: impl Fn(&[u16], &LineInfo) -> bool,
+) -> Vec<(usize, usize)> {
+    let prose = |i: usize| info.get(i).is_some_and(|inf| is_prose(&lines[i], inf));
     let mut out = Vec::new();
     let mut i = 0;
     while i < lines.len() {
@@ -85,7 +96,7 @@ fn emphasis_paragraphs(lines: &[JsString], info: &[LineInfo]) -> Vec<(usize, usi
         let mut end = i;
         while end + 1 < lines.len()
             && prose(end + 1)
-            && !starts_inline_block_boundary(&lines[end + 1])
+            && !starts_boundary(&lines[end + 1], &lines[end])
         {
             end += 1;
         }

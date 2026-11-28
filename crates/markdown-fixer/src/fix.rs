@@ -114,6 +114,7 @@ pub(crate) fn fix_document(text: &str, options: &Options) -> FixResult {
     {
         return refused(text, FRONTMATTER_TRAP);
     }
+    working = crate::typography::apply(working, &enabled);
     if working == normalized_original && !encoding_changed {
         return FixResult {
             text: text.to_string(),

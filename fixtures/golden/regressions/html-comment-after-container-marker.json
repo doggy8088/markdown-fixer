@@ -1,6 +1,6 @@
 {
   "source": "regressions/html-comment-after-container-marker.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -136,6 +136,44 @@
       "fix": {
         "text": "# T\n\n- <!-- note\n\n\n  still  comment\n-->\n\n> <!-- quoted\n>\n>\n> -->\n\n- <!-- x -->  **y**\n",
         "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX040",
+          "name": "emphasis-inner-space",
+          "severity": "warning",
+          "fixable": true,
+          "line": 14,
+          "column": 15,
+          "message": "Remove spaces just inside the bold (**) delimiters."
+        }
+      ],
+      "fix": {
+        "text": "# T\n\n- <!-- note\n\n\n  still  comment\n-->\n\n> <!-- quoted\n>\n>\n> -->\n\n- <!-- x -->  **y**\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# T\n\n- <!-- note\n\n\n  still  comment\n-->\n\n> <!-- quoted\n>\n>\n> -->\n\n- <!-- x -->  **  y**\n",
+        "changed": false,
         "refused": false,
         "reason": ""
       }

@@ -1,6 +1,6 @@
 {
   "source": "regressions/mdx060-gfm-not-a-table.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -181,6 +181,53 @@
       "fix": {
         "text": "# T\n\n| a | `x|y` |\n|:--|--:|\n\n| a | `x\\|y` |\n|:---|---:|\n",
         "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX063",
+          "name": "table-pipe-in-code",
+          "severity": "warning",
+          "fixable": false,
+          "line": 3,
+          "column": 7,
+          "message": "A pipe inside code or a URL in a table cell still splits the cell. Escape it as \\| in code, or use %7C in a URL."
+        },
+        {
+          "rule": "MDX060",
+          "name": "table-delimiter-width",
+          "severity": "warning",
+          "fixable": true,
+          "line": 7,
+          "column": 2,
+          "message": "Table delimiter cell has fewer than three hyphens."
+        }
+      ],
+      "fix": {
+        "text": "# T\n\n| a | `x|y` |\n|:--|--:|\n\n| a | `x\\|y` |\n|:---|---:|\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# T\n\n| a | `x|y` |\n|:--|--:|\n\n| a | `x\\|y` |\n|:--|--:|\n",
+        "changed": false,
         "refused": false,
         "reason": ""
       }

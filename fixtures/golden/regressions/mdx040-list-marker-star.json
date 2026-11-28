@@ -1,6 +1,6 @@
 {
   "source": "regressions/mdx040-list-marker-star.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -271,6 +271,71 @@
       "fix": {
         "text": "# T\n\n* 說明**[](https://example.com)**\n* x*\n> - * y*\n\n文字 *斜體* 與 *斜體*\n",
         "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX042",
+          "name": "cjk-emphasis-unpaired",
+          "severity": "warning",
+          "fixable": false,
+          "line": 3,
+          "column": 5,
+          "message": "Unpaired `**` next to CJK or full-width punctuation renders literally instead of emphasis. Move the full-width punctuation outside the delimiters (`**X：**Y` becomes `**X**：Y`) or reword."
+        },
+        {
+          "rule": "MDX071",
+          "name": "empty-link",
+          "severity": "warning",
+          "fixable": false,
+          "line": 3,
+          "column": 7,
+          "message": "Link or image has empty text or an empty destination."
+        },
+        {
+          "rule": "MDX040",
+          "name": "emphasis-inner-space",
+          "severity": "warning",
+          "fixable": true,
+          "line": 7,
+          "column": 4,
+          "message": "Remove the space just inside the italic (*) delimiter. Single-star spacing is fixed only when the other side is attached."
+        },
+        {
+          "rule": "MDX040",
+          "name": "emphasis-inner-space",
+          "severity": "warning",
+          "fixable": true,
+          "line": 7,
+          "column": 11,
+          "message": "Remove the space just inside the italic (*) delimiter. Single-star spacing is fixed only when the other side is attached."
+        }
+      ],
+      "fix": {
+        "text": "# T\n\n* 說明**[](https://example.com)**\n* x*\n> - * y*\n\n文字 *斜體* 與 *斜體*\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# T\n\n* 說明**[](https://example.com)**\n* x*\n> - * y*\n\n文字 * 斜體* 與 *斜體 *\n",
+        "changed": false,
         "refused": false,
         "reason": ""
       }

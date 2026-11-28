@@ -12,6 +12,9 @@
 //!    實際觸發的版面類規則 L 個別檢查 `render(修復類 + L)`（add-one），不相等就不套用 L；
 //!    最後再驗證一次合併結果，仍不相等就退回只套用修復類的結果。
 //!
+//! MDX091 在上述語法修正之後執行。只允許正文文字的空格與圓括號變更，
+//! CommonMark 區塊、連結與受保護內容必須相同。
+//!
 //! 每一層都以「驗證，失敗就退一步」收尾：全部修正 → 去掉肇事規則 → 只套用（部分）修復 →
 //! 原文。原文永遠安全，所以以 pulldown-cmark 渲染時，結果不會有未預期的改變；與 GitHub
 //! 渲染器（cmark-gfm）的差異見 `docs/architecture.md`〈已知限制〉。工作量有上限：每條版面類
@@ -22,10 +25,11 @@
 
 use std::ops::Range;
 
-use pulldown_cmark::{Event, Options as CmarkOptions, Parser, Tag, html};
+use pulldown_cmark::{Event, Options as CmarkOptions, Parser, Tag, TagEnd, html};
 
 use crate::fix;
 use crate::rules::Enabled;
+use crate::typography;
 use crate::{FixResult, Options, Problem, SkippedFix};
 
 /// 版面類規則（PRD〈6.9〉）：本身不應改變渲染。
@@ -1060,6 +1064,86 @@ fn layout_stage(
 
 /// 有渲染保護的 `fix_document`。
 pub(crate) fn fix_document(text: &str, options: &Options) -> FixResult {
+    if !Enabled::new(options).is(typography::RULE) {
+        return fix_syntax(text, options);
+    }
+    let mut syntax_options = options.clone();
+    syntax_options
+        .ignore_rules
+        .get_or_insert_with(Vec::new)
+        .push(typography::RULE.to_owned());
+    let base = fix_syntax(text, &syntax_options);
+    if base.refused {
+        return base;
+    }
+    let typography_options = Options {
+        rules: Some(vec![typography::RULE.to_owned()]),
+        ..options.clone()
+    };
+    let candidate = fix::fix_document(&base.text, &typography_options);
+    finish_typography(text, base, candidate, &typography_options)
+}
+
+/// MDX091 刻意改變正文的顯示文字。比對時忽略一般文字事件，保留區塊、連結、
+/// 斷行以及程式碼、HTML 和數學式的內容。
+fn typography_structure(text: &str) -> Vec<Event<'static>> {
+    let text = normalize(text);
+    let text = mask_frontmatter(&text);
+    let mut protected = false;
+    Parser::new_ext(&text, parser_options())
+        .filter_map(|event| {
+            match &event {
+                Event::Start(Tag::CodeBlock(_) | Tag::HtmlBlock) => protected = true,
+                Event::End(TagEnd::CodeBlock | TagEnd::HtmlBlock) => protected = false,
+                Event::Text(_) if !protected => return None,
+                _ => {}
+            }
+            Some(event.into_static())
+        })
+        .collect()
+}
+
+fn finish_typography(
+    original: &str,
+    mut base: FixResult,
+    candidate: FixResult,
+    options: &Options,
+) -> FixResult {
+    if candidate.refused || !candidate.changed {
+        return base;
+    }
+    if typography_structure(&base.text) == typography_structure(&candidate.text) {
+        base.text = candidate.text;
+        base.changed = base.text != original;
+    } else {
+        let before_typography = normalize(&base.text);
+        let original = normalize(original);
+        let before_lines: Vec<_> = before_typography.split('\n').collect();
+        let original_lines: Vec<_> = original.split('\n').collect();
+        let hunks = diff_lines(&before_lines, &original_lines);
+        let problems = crate::diagnose::diagnose(&base.text, options);
+        base.skipped.extend(problems.into_iter().map(|problem| {
+            let line = problem.line - 1;
+            let next = hunks.partition_point(|h| h.a.end <= line);
+            let original_line = match hunks.get(next) {
+                Some(h) if h.a.contains(&line) => {
+                    h.b.start + (line - h.a.start).min(h.b.len().saturating_sub(1))
+                }
+                _ => map_line(&hunks, line),
+            };
+            SkippedFix {
+                rule: typography::RULE,
+                line: original_line + 1,
+                reason:
+                    "these typography fixes would change Markdown structure or protected content"
+                        .to_owned(),
+            }
+        }));
+    }
+    base
+}
+
+fn fix_syntax(text: &str, options: &Options) -> FixResult {
     let full = fix::fix_document(text, options);
     if full.refused || !full.changed {
         return full;
@@ -1194,6 +1278,31 @@ mod tests {
             .split('\n')
             .map(str::to_string)
             .collect()
+    }
+
+    #[test]
+    fn typography_that_changes_markdown_structure_keeps_syntax_fixes() {
+        let options = Options {
+            rules: Some(vec![typography::RULE.to_owned()]),
+            ..Options::default()
+        };
+        let original = "#標題\n寫Rust [文件]（url）\n";
+        let base = fix_syntax(original, &Options::default());
+        assert_eq!(base.text, "# 標題\n\n寫Rust [文件]（url）\n");
+        // 模擬候選漏掉連結保護。渲染保護仍應拒絕，保留已修好的標題。
+        let candidate = FixResult {
+            text: "# 標題\n\n寫 Rust [文件](url)\n".to_owned(),
+            changed: true,
+            ..base.clone()
+        };
+        let guarded = finish_typography(original, base, candidate, &options);
+        assert_eq!(guarded.text, "# 標題\n\n寫Rust [文件]（url）\n");
+        assert!(guarded.changed);
+        assert_eq!(guarded.skipped.len(), 1);
+        assert_eq!(
+            (guarded.skipped[0].rule, guarded.skipped[0].line),
+            ("MDX091", 2)
+        );
     }
 
     #[test]

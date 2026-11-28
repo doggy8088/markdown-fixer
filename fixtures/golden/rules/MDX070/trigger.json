@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX070/trigger.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -178,6 +178,53 @@
           "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
         }
       ],
+      "fix": {
+        "text": "# 連結\n\n請見 https://example.com/docs 的說明。\n\n或 www.example.org。\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 3,
+          "column": 4,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 5,
+          "column": 3,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        }
+      ],
+      "fix": {
+        "text": "# 連結\n\n請見 https://example.com/docs 的說明。\n\n或 www.example.org。\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
       "fix": {
         "text": "# 連結\n\n請見 https://example.com/docs 的說明。\n\n或 www.example.org。\n",
         "changed": false,

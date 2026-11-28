@@ -84,6 +84,10 @@ mod real {
                 .get("headingListBlankLines")
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
+            cjk_typography: object
+                .get("cjkTypography")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
             max_line_length,
             max_quote_depth,
             on_limit,

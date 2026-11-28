@@ -1,6 +1,6 @@
 {
   "source": "edge/double-bom.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -182,6 +182,53 @@
       "fix": {
         "text": "# Title\n\n內容。\n",
         "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX001",
+          "name": "bom",
+          "severity": "warning",
+          "fixable": true,
+          "line": 1,
+          "column": 1,
+          "message": "File starts with a UTF-8 BOM. Remove it so the first Markdown block starts at byte 0."
+        },
+        {
+          "rule": "MDX010",
+          "name": "atx-missing-space",
+          "severity": "warning",
+          "fixable": true,
+          "line": 1,
+          "column": 2,
+          "message": "Add a space after the heading marker: \"# \" rather than \"#\"."
+        }
+      ],
+      "fix": {
+        "text": "# Title\n\n內容。\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "\uFEFF\uFEFF#Title\n\n內容。\n",
+        "changed": false,
         "refused": false,
         "reason": ""
       }

@@ -1,0 +1,579 @@
+{
+  "source": "regressions/mdx091-protected-inline.md",
+  "referenceVersion": "1.5.0",
+  "cases": [
+    {
+      "name": "default",
+      "options": {},
+      "diagnose": [
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 2,
+          "column": 1,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 17,
+          "column": 9,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 19,
+          "column": 12,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        }
+      ],
+      "fix": {
+        "text": "前文Rust [文件]（url中文API）與 [中文API](\nhttps://example.test/中文API\n\"標題（內容）3\"\n) 讀API\n\n寫Rust `一行中文API\n2. 另一行（內容）3\n| 第三行中文API\n` 讀API\n\n寫Rust <!-- 中文API\n（內容）3 --> 讀API\n\n寫Rust <span\n title=\"中文API（內容）3\">範例API</span> 讀API\n\n寫Rust 與 https://example.test/中文API（內容）3 讀API\n\n寫Rust [文件]（https://example.test/中文API） 讀API\n\n寫Rust $中文API\n（內容）3$ 讀API\n\n[ref]: /path\n    \"第一行\n中文API（標題）3\"\n\n[用Rust][ref] 或讀API\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "snippet",
+      "options": {
+        "ignoreRules": [
+          "MDX003"
+        ]
+      },
+      "diagnose": [
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 2,
+          "column": 1,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 17,
+          "column": 9,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 19,
+          "column": 12,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        }
+      ],
+      "fix": {
+        "text": "前文Rust [文件]（url中文API）與 [中文API](\nhttps://example.test/中文API\n\"標題（內容）3\"\n) 讀API\n\n寫Rust `一行中文API\n2. 另一行（內容）3\n| 第三行中文API\n` 讀API\n\n寫Rust <!-- 中文API\n（內容）3 --> 讀API\n\n寫Rust <span\n title=\"中文API（內容）3\">範例API</span> 讀API\n\n寫Rust 與 https://example.test/中文API（內容）3 讀API\n\n寫Rust [文件]（https://example.test/中文API） 讀API\n\n寫Rust $中文API\n（內容）3$ 讀API\n\n[ref]: /path\n    \"第一行\n中文API（標題）3\"\n\n[用Rust][ref] 或讀API\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "line-length-80",
+      "options": {
+        "maxLineLength": 80
+      },
+      "diagnose": [
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 2,
+          "column": 1,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 17,
+          "column": 9,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 19,
+          "column": 12,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        }
+      ],
+      "fix": {
+        "text": "前文Rust [文件]（url中文API）與 [中文API](\nhttps://example.test/中文API\n\"標題（內容）3\"\n) 讀API\n\n寫Rust `一行中文API\n2. 另一行（內容）3\n| 第三行中文API\n` 讀API\n\n寫Rust <!-- 中文API\n（內容）3 --> 讀API\n\n寫Rust <span\n title=\"中文API（內容）3\">範例API</span> 讀API\n\n寫Rust 與 https://example.test/中文API（內容）3 讀API\n\n寫Rust [文件]（https://example.test/中文API） 讀API\n\n寫Rust $中文API\n（內容）3$ 讀API\n\n[ref]: /path\n    \"第一行\n中文API（標題）3\"\n\n[用Rust][ref] 或讀API\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "keep-encoding",
+      "options": {
+        "ignoreRules": [
+          "MDX001",
+          "MDX002"
+        ]
+      },
+      "diagnose": [
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 2,
+          "column": 1,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 17,
+          "column": 9,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 19,
+          "column": 12,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        }
+      ],
+      "fix": {
+        "text": "前文Rust [文件]（url中文API）與 [中文API](\nhttps://example.test/中文API\n\"標題（內容）3\"\n) 讀API\n\n寫Rust `一行中文API\n2. 另一行（內容）3\n| 第三行中文API\n` 讀API\n\n寫Rust <!-- 中文API\n（內容）3 --> 讀API\n\n寫Rust <span\n title=\"中文API（內容）3\">範例API</span> 讀API\n\n寫Rust 與 https://example.test/中文API（內容）3 讀API\n\n寫Rust [文件]（https://example.test/中文API） 讀API\n\n寫Rust $中文API\n（內容）3$ 讀API\n\n[ref]: /path\n    \"第一行\n中文API（標題）3\"\n\n[用Rust][ref] 或讀API\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "headings-only",
+      "options": {
+        "rules": [
+          "MDX010",
+          "MDX011",
+          "MDX012",
+          "MDX013",
+          "MDX033"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "前文Rust [文件]（url中文API）與 [中文API](\nhttps://example.test/中文API\n\"標題（內容）3\"\n) 讀API\n\n寫Rust `一行中文API\n2. 另一行（內容）3\n| 第三行中文API\n` 讀API\n\n寫Rust <!-- 中文API\n（內容）3 --> 讀API\n\n寫Rust <span\n title=\"中文API（內容）3\">範例API</span> 讀API\n\n寫Rust 與 https://example.test/中文API（內容）3 讀API\n\n寫Rust [文件]（https://example.test/中文API） 讀API\n\n寫Rust $中文API\n（內容）3$ 讀API\n\n[ref]: /path\n    \"第一行\n中文API（標題）3\"\n\n[用Rust][ref] 或讀API\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "quote-depth-3-ignore",
+      "options": {
+        "maxQuoteDepth": 3,
+        "onLimit": "ignore"
+      },
+      "diagnose": [
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 2,
+          "column": 1,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 17,
+          "column": 9,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 19,
+          "column": 12,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        }
+      ],
+      "fix": {
+        "text": "前文Rust [文件]（url中文API）與 [中文API](\nhttps://example.test/中文API\n\"標題（內容）3\"\n) 讀API\n\n寫Rust `一行中文API\n2. 另一行（內容）3\n| 第三行中文API\n` 讀API\n\n寫Rust <!-- 中文API\n（內容）3 --> 讀API\n\n寫Rust <span\n title=\"中文API（內容）3\">範例API</span> 讀API\n\n寫Rust 與 https://example.test/中文API（內容）3 讀API\n\n寫Rust [文件]（https://example.test/中文API） 讀API\n\n寫Rust $中文API\n（內容）3$ 讀API\n\n[ref]: /path\n    \"第一行\n中文API（標題）3\"\n\n[用Rust][ref] 或讀API\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 1,
+          "column": 3,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 2,
+          "column": 1,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 4,
+          "column": 4,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 6,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 9,
+          "column": 4,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 11,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 12,
+          "column": 12,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 14,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 15,
+          "column": 23,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 17,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 17,
+          "column": 9,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 19,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX070",
+          "name": "bare-url",
+          "severity": "info",
+          "fixable": false,
+          "line": 19,
+          "column": 12,
+          "message": "Bare URL. Wrap it in <...> or use an explicit link only when that improves readability; otherwise leave it as text."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 21,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 22,
+          "column": 9,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 28,
+          "column": 16,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        }
+      ],
+      "fix": {
+        "text": "前文 Rust [文件]（url中文API）與 [中文API](\nhttps://example.test/中文API\n\"標題（內容）3\"\n) 讀 API\n\n寫 Rust `一行中文API\n2. 另一行（內容）3\n| 第三行中文API\n` 讀 API\n\n寫 Rust <!-- 中文API\n（內容）3 --> 讀 API\n\n寫 Rust <span\n title=\"中文API（內容）3\">範例 API</span> 讀 API\n\n寫 Rust 與 https://example.test/中文API（內容）3 讀 API\n\n寫 Rust [文件]（https://example.test/中文API） 讀 API\n\n寫 Rust $中文API\n（內容）3$ 讀 API\n\n[ref]: /path\n    \"第一行\n中文API（標題）3\"\n\n[用Rust][ref] 或讀 API\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 1,
+          "column": 3,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 4,
+          "column": 4,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 6,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 9,
+          "column": 4,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 11,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 12,
+          "column": 12,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 14,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 15,
+          "column": 23,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 17,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 19,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 21,
+          "column": 2,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 22,
+          "column": 9,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 28,
+          "column": 16,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        }
+      ],
+      "fix": {
+        "text": "前文 Rust [文件]（url中文API）與 [中文API](\nhttps://example.test/中文API\n\"標題（內容）3\"\n) 讀 API\n\n寫 Rust `一行中文API\n2. 另一行（內容）3\n| 第三行中文API\n` 讀 API\n\n寫 Rust <!-- 中文API\n（內容）3 --> 讀 API\n\n寫 Rust <span\n title=\"中文API（內容）3\">範例 API</span> 讀 API\n\n寫 Rust 與 https://example.test/中文API（內容）3 讀 API\n\n寫 Rust [文件]（https://example.test/中文API） 讀 API\n\n寫 Rust $中文API\n（內容）3$ 讀 API\n\n[ref]: /path\n    \"第一行\n中文API（標題）3\"\n\n[用Rust][ref] 或讀 API\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    }
+  ]
+}

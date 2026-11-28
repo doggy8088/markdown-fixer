@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX002/negative.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -81,6 +81,34 @@
       "options": {
         "maxQuoteDepth": 3,
         "onLimit": "ignore"
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 換行字元\n\nWindows 使用 `\\r\\n`，舊版 Mac 使用 `\\r`，這份檔案本身只用 LF。\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 換行字元\n\nWindows 使用 `\\r\\n`，舊版 Mac 使用 `\\r`，這份檔案本身只用 LF。\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
       },
       "diagnose": [],
       "fix": {

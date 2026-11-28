@@ -1,8 +1,8 @@
 # 規則參考
 
-這份文件說明 `markdown-fixer` 的每一條規則：偵測什麼、能不能自動修正、什麼時候可以忽略，以及 CJK 文件要注意的地方。內容改寫自原 skill 的 [`reference/rules.md`](../reference/rules.md)，並逐條對照 oracle（`reference/js/markdown-fixer.mjs` v1.1.0）的原始碼與實際輸出校正過。
+這份文件說明 `markdown-fixer` 的每一條規則：偵測什麼、能不能自動修正、什麼時候可以忽略，以及 CJK 文件要注意的地方。內容改寫自原 skill 的 [`reference/rules.md`](../reference/rules.md)，並逐條對照 oracle（`reference/js/markdown-fixer.mjs` v1.5.0）的原始碼與實際輸出校正過。
 
-規則目錄共 **50 條**，其中 20 條可自動修正。ID、名稱、分類、嚴重度、是否可修正與英文摘要都和 oracle 的 `RULES` 陣列完全相同，`markdown-fixer --list-rules` 印出的就是這份目錄。
+規則目錄共 **51 條**，其中 21 條可自動修正。ID、名稱、分類、嚴重度、是否可修正與英文摘要都和 oracle 的 `RULES` 陣列完全相同，`markdown-fixer --list-rules` 印出的就是這份目錄。
 
 > 本文所有「修正前」範例都放在 fenced code block 裡，所以這份文件本身可以通過檢查。範例裡的「修正後」是把「修正前」交給 oracle 的 `fixDocument`（只啟用該條規則）實際得到的輸出，不是手寫的。
 
@@ -69,6 +69,7 @@
 | MDX085 | `math-unclosed` | structure | error | 否 | `$$` 數學區塊沒有關閉（阻擋） |
 | MDX086 | `resource-limit` | structure | error | 否 | 引言巢狀深度超過上限（阻擋） |
 | MDX090 | `line-length` | style | info | 否 | 超過指定行長（預設停用） |
+| MDX091 | `cjk-typography` | style | warning | 是 | 中英、中數空格與正文圓括號（預設停用） |
 
 ## 保護區域
 
@@ -875,6 +876,20 @@ Blockquote nesting depth 33 exceeds the limit of 32. Reduce the nesting, raise -
 
 行長以 Unicode code point 計算，CJK 字元算 1，不是終端機顯示寬度。表格行與保護行不計。欄號固定是「上限 + 1」。
 
+### MDX091 `cjk-typography`
+
+用 `--cjk-typography` 加開，或用 `--rule MDX091` 單獨執行。
+
+- 漢字與 ASCII 英文字母或數字相鄰時補一個普通空格，已有多個普通空格時縮成一格。Tab、NBSP 和全形空格維持原樣。
+- 將同一行內成對的全形圓括號轉成半形。括號外側緊鄰漢字、英文字母或數字時補一格。標點旁維持原有間距，括號內外的既有空白都保留。
+- 保護程式碼、HTML、數學式、參考定義、連結、圖片、URL、email 與 frontmatter。看似 Markdown 連結的 `[文件]（url）` 也保留，避免改變結構。
+
+| 原文 | 修正後 |
+| --- | --- |
+| `使用Rust完成3個範例` | `使用 Rust 完成 3 個範例` |
+| `說明（API）如下` | `說明 (API) 如下` |
+| `說明（ API ），如下` | `說明 ( API )，如下` |
+
 ## markdownlint 近似對應
 
 | markdown-fixer | markdownlint |
@@ -915,7 +930,7 @@ Blockquote nesting depth 33 exceeds the limit of 32. Reduce the nesting, raise -
 
 ## CJK 與貼上來源的注意事項
 
-- **Word／Outlook**：NBSP、彎引號、全形標點、清單階層遺失。這個工具只處理 Markdown 語法與 NBSP，不改引號或文字。
+- **Word／Outlook**：NBSP、彎引號、全形標點、清單階層遺失。預設處理 Markdown 語法與 NBSP。MDX091 需主動開啟，才會整理中英混排空格與圓括號。
 - **網頁**：零寬字元、NBSP、BOM、CRLF。先跑 `--check` 看 MDX001、MDX002、MDX005、MDX008、MDX009。
 - **Excel**：表格欄數、cell 內換行、`|`。先處理 MDX061，再看 MDX060 與 MDX063。
 - **CJK 排版**：中文沒有字間空格，工具不會為了「排版」在漢字之間加空白。行長以 code point 計算，不代表實際顯示寬度。

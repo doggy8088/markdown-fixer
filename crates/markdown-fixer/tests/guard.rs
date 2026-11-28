@@ -773,3 +773,23 @@ proptest! {
         check_guard(&text, &ignoring(&["MDX003"]))?;
     }
 }
+
+#[test]
+fn typography_changes_visible_text_and_keeps_markdown_structure() {
+    let input = "#標題API\n\n**用Rust**讀API（3）件  \n接著[文件]（url） 讀API\n";
+    let options = Options {
+        cjk_typography: true,
+        ..guarded()
+    };
+    let result = fix_document(input, &options);
+    assert_eq!(
+        result.text,
+        "# 標題 API\n\n**用 Rust**讀 API (3) 件  \n接著[文件]（url） 讀 API\n"
+    );
+    assert!(result.skipped.is_empty());
+    assert_eq!(
+        render(&result.text),
+        "<h1>標題 API</h1>\n<p><strong>用 Rust</strong>讀 API (3) 件<br />\n接著[文件]（url） 讀 API</p>\n"
+    );
+    assert!(!fix_document(&result.text, &options).changed);
+}

@@ -64,7 +64,7 @@ fn has(text: &str, rule: &str) -> bool {
 // 1. 'rule catalog is well formed and unique'
 #[test]
 fn rule_catalog_is_well_formed_and_unique() {
-    assert_eq!(markdown_fixer::REFERENCE_VERSION, "1.4.0");
+    assert_eq!(markdown_fixer::REFERENCE_VERSION, "1.5.0");
     let ids: Vec<&str> = rules().iter().map(|r| r.id).collect();
     let mut unique = ids.clone();
     unique.sort_unstable();
@@ -1121,4 +1121,62 @@ fn mdx033_fixes_only_list_boundaries_including_multiline_tails() {
     let result = fix_document(input, &options);
     assert_eq!(result.text, expected);
     assert!(result.skipped.is_empty());
+}
+
+#[test]
+fn mdx091_is_opt_in_and_reports_first_utf16_edit_per_line() {
+    let input = "😀𠮷Rust完成3件\nAPI中文\n";
+    let enabled = Options {
+        cjk_typography: true,
+        ..Options::default()
+    };
+    let isolated = Options {
+        rules: Some(vec!["MDX091".into()]),
+        render_guard: false,
+        ..Options::default()
+    };
+    let problems = markdown_fixer::diagnose(input, &isolated);
+    assert_eq!(problems.len(), 2);
+    for (problem, (line, column)) in problems.iter().zip([(1, 5), (2, 4)]) {
+        assert_eq!(problem.rule, "MDX091");
+        assert_eq!(problem.name, "cjk-typography");
+        assert_eq!(problem.severity, markdown_fixer::Severity::Warning);
+        assert!(problem.fixable);
+        assert_eq!((problem.line, problem.column), (line, column));
+        assert_eq!(
+            problem.message,
+            "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        );
+    }
+    let expected = "😀𠮷 Rust 完成 3 件\nAPI 中文\n";
+    for options in [&enabled, &isolated] {
+        assert_eq!(markdown_fixer::fix_document(input, options).text, expected);
+        assert!(markdown_fixer::diagnose(expected, options).is_empty());
+        assert!(!markdown_fixer::fix_document(expected, options).changed);
+    }
+    let ignored = Options {
+        ignore_rules: Some(vec!["MDX091".into()]),
+        ..enabled
+    };
+    for options in [Options::default(), ignored] {
+        assert!(markdown_fixer::diagnose(input, &options).is_empty());
+        assert_eq!(markdown_fixer::fix_document(input, &options).text, input);
+    }
+}
+
+#[test]
+fn mdx091_processes_long_nested_parentheses_without_recursion() {
+    let depth = 12_000;
+    let input = format!("甲{}中文API{}乙", "（".repeat(depth), "）".repeat(depth));
+    let expected = format!("甲 {}中文 API{} 乙", "(".repeat(depth), ")".repeat(depth));
+    let options = Options {
+        rules: Some(vec!["MDX091".into()]),
+        render_guard: false,
+        ..Options::default()
+    };
+    assert_eq!(
+        markdown_fixer::fix_document(&input, &options).text,
+        expected
+    );
+    assert!(markdown_fixer::diagnose(&expected, &options).is_empty());
 }

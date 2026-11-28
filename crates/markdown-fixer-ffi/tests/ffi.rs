@@ -172,7 +172,7 @@ fn rules_json_matches_library_catalog() {
         ),
         "{json}"
     );
-    assert_eq!(rules[rules.len() - 1]["id"], "MDX090");
+    assert_eq!(rules[rules.len() - 1]["id"], "MDX091");
 }
 
 #[test]
@@ -345,4 +345,58 @@ fn heading_list_blank_lines_can_be_enabled_in_json() {
     let enabled: serde_json::Value =
         serde_json::from_str(&fix_bytes(input, Some(r#"{"headingListBlankLines":true}"#))).unwrap();
     assert_eq!(enabled["text"], "# Heading\n\n- Item\n");
+}
+
+#[test]
+fn ffi_cjk_typography_options_match_library_diagnostics_and_fixes() {
+    use markdown_fixer::Options;
+    use serde_json::{Value, json};
+
+    let input = "😀𠮷Rust完成3件（API）後\n";
+    for (wire, options) in [
+        (None, Options::default()),
+        (Some(r#"{"cjkTypography":null}"#), Options::default()),
+        (Some(r#"{"cjkTypography":false}"#), Options::default()),
+        (
+            Some(r#"{"cjkTypography":true}"#),
+            Options {
+                cjk_typography: true,
+                ..Options::default()
+            },
+        ),
+        (
+            Some(r#"{"rules":["MDX091"]}"#),
+            Options {
+                rules: Some(vec!["MDX091".into()]),
+                ..Options::default()
+            },
+        ),
+        (
+            Some(r#"{"cjkTypography":true,"rules":["MDX091"],"ignoreRules":["MDX091"]}"#),
+            Options {
+                cjk_typography: true,
+                rules: Some(vec!["MDX091".into()]),
+                ignore_rules: Some(vec!["MDX091".into()]),
+                ..Options::default()
+            },
+        ),
+    ] {
+        let issues: Value = serde_json::from_str(&diagnose_bytes(input.as_bytes(), wire)).unwrap();
+        assert_eq!(
+            issues,
+            json!({ "problems": markdown_fixer::diagnose(input, &options) })
+        );
+        let fixed: Value = serde_json::from_str(&fix_bytes(input.as_bytes(), wire)).unwrap();
+        assert_eq!(fixed, json!(markdown_fixer::fix_document(input, &options)));
+    }
+    for bad in [r#"{"cjkTypography":1}"#, r#"{"cjkTypography":"true"}"#] {
+        assert_error_containing(
+            &fix_bytes(input.as_bytes(), Some(bad)),
+            "invalid options JSON",
+        );
+        assert_error_containing(
+            &diagnose_bytes(input.as_bytes(), Some(bad)),
+            "invalid options JSON",
+        );
+    }
 }

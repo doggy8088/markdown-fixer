@@ -97,7 +97,7 @@
 
 ### 6.1 規則目錄
 
-規則目錄共 50 條（20 條可自動修正），必須與 JS `RULES` 陣列完全相同（ID、name、category、severity、fixable、summary、順序）。下表是摘要；英文 summary 原文以 `reference/js/markdown-fixer.mjs` 為準，中文說明見 `docs/rules.md`。
+規則目錄共 51 條（21 條可自動修正），必須與 JS `RULES` 陣列完全相同（ID、name、category、severity、fixable、summary、順序）。下表是摘要；英文 summary 原文以 `reference/js/markdown-fixer.mjs` 為準，中文說明見 `docs/rules.md`。
 
 | Rule | Name | Category | Severity | Fixable |
 | --- | --- | --- | --- | --- |
@@ -151,6 +151,7 @@
 | MDX085 | `math-unclosed` | structure | error | no |
 | MDX086 | `resource-limit` | structure | error | no |
 | MDX090 | `line-length` | style | info | no |
+| MDX091 | `cjk-typography` | style | warning | yes |
 
 個別問題可以覆寫 severity 或 fixable（例如 MDX008 在 URL 內是 report-only，MDX042 其他開頭端只報告），覆寫邏輯與 JS `makeProblem(..., overrides)` 相同。
 
@@ -173,7 +174,7 @@
 
 ```rust
 pub const VERSION: &str;            // crate 版本
-pub const REFERENCE_VERSION: &str;  // 對齊的 oracle 版本，目前 "1.4.0"
+pub const REFERENCE_VERSION: &str;  // 對齊的 oracle 版本，目前 "1.5.0"
 
 pub enum Severity { Error, Warning, Info }
 pub struct Rule { id, name, category, severity, fixable, summary }
@@ -182,6 +183,7 @@ pub struct Options {
     pub rules: Option<Vec<String>>,
     pub ignore_rules: Option<Vec<String>>,
     pub heading_list_blank_lines: bool,
+    pub cjk_typography: bool,
     pub max_line_length: usize,
     pub max_quote_depth: usize,
     pub on_limit: LimitPolicy,
@@ -265,7 +267,7 @@ const char *mdfix_version(void);          /* 靜態字串，不用釋放 */
 void mdfix_string_free(char *s);
 ```
 
-- `options_json` 可為 `NULL`（全部預設），格式為 `{"rules":[...],"ignoreRules":[...],"maxLineLength":0}`，鍵名與 JS options 相同。
+- `options_json` 可為 `NULL`（全部預設），格式為 `{"rules":[...],"ignoreRules":[...],"cjkTypography":false,"maxLineLength":0}`，鍵名與 JS options 相同。
 - 任何錯誤（非法 UTF-8、非法 JSON、未知規則）都回傳 `{"error":"..."}`，不得讓 panic 跨過 FFI 邊界（`catch_unwind`）。
 - 附一個以 C 撰寫並在測試中編譯執行的範例（`examples/c/`），以及 Rust 端的 FFI 單元測試。
 
@@ -332,9 +334,10 @@ void mdfix_string_free(char *s);
 
 1. **根因修正**（JS 與 Rust 一起改，oracle 升到 v1.1.0）：已知會改變渲染的修正直接修掉，例如 MDX052 在引言（`>`）或清單裡插入完全空白的行，把一個引言拆成兩個。這類修正改為「插入帶有相同容器前綴的空行」或「不在容器內插入」，以不改變渲染為原則。
 2. **執行期保護**（`render_guard`，預設開啟，需要 `render-guard` feature，以 `pulldown-cmark` 渲染）：
-   - 每條 fixable 規則屬於兩類之一。**版面類**（layout）：MDX001～006、011、012、013、020、033、052、060、082，本身不應改變渲染。MDX031 在 v1.1.0 改為只報告：不同的項目符號在 CommonMark 裡本來就是兩個清單，統一符號一定會合併清單，沒有不改變渲染的修法。**修復類**（repair）：MDX008、010、030、040、042、062，目的就是讓原本壞掉的語法正確渲染。
+   - Markdown 語法修正分為兩類。**版面類**（layout）：MDX001～006、011、012、013、020、033、052、060、082，本身不應改變渲染。MDX031 在 v1.1.0 改為只報告：不同的項目符號在 CommonMark 裡本來就是兩個清單，統一符號一定會合併清單，沒有不改變渲染的修法。**修復類**（repair）：MDX008、010、030、040、042、062，目的就是讓原本壞掉的語法正確渲染。
    - 版面類檢查：`render(全部修正)` 必須等於 `render(只套用修復類)`。不相等時，逐條找出造成差異的版面類規則，不套用它們。
    - 修復類檢查：修復類只能改變「被修正的行所在的頂層區塊」以及與它相鄰的一個區塊；其他頂層區塊的 HTML 與行範圍必須完全相同。違反時把該區域的修復還原。
+   - MDX091 在語法修正後整理正文。開啟渲染保護時允許預期的文字變更，要求 CommonMark/GFM 結構、連結與受保護內容保持一致。
    - 被擋下的修正記錄在 `FixResult::skipped`（規則、行號、原因），CLI 在文字輸出與 `--json`（`skippedFixes`，只在非空時出現）中顯示；對應的問題仍會出現在診斷中，結束碼照常計算。
    - 修正沒有改變渲染時（最常見的情況），只多兩次 parse 的成本。
    - `render_guard = false`（CLI `--no-render-guard`）時行為與 oracle 逐位元組相同，parity 測試使用這個模式。
@@ -349,6 +352,12 @@ void mdfix_string_free(char *s);
   - 兩種模式下，超過上限的行都視為不透明的保護行；`error` 模式另外回報 MDX086 並拒絕修正。
 - reference definition 的偵測改為先手動掃描引言前綴、再比對其餘部分，消除 oracle v1.0.0 的指數級回溯；結果必須與舊 regex 相同（有等價測試）。
 - 同時修正 oracle v1.0.0 單行超過約 12 萬 code unit 時 `mask.push(...)` 拋出 `RangeError` 的問題。
+
+### 6.11 正文排版（MDX091）
+
+- 預設停用。CLI 用 `--cjk-typography` 加開，或用 `--rule MDX091` 單獨執行。Rust 欄位是 `cjk_typography`，JS 與 C ABI 的 JSON 選項是 `cjkTypography`。
+- 漢字與 ASCII 英文字母或數字之間統一成一個普通空格。只處理同一行成對的圓括號，統一為半形，並在外側緊鄰上述字元時補空格。保留既有的括號內外空白。
+- 每個需要修正的行回報一筆 warning，欄號指向原文中第一個編輯位置，以 UTF-16 code unit 計算。保護 Markdown 語法、程式碼、數學式、HTML、URL、email 和中繼資料。
 
 ## 7. 非功能需求
 

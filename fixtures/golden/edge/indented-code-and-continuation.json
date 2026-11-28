@@ -1,6 +1,6 @@
 {
   "source": "edge/indented-code-and-continuation.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -271,6 +271,71 @@
       "fix": {
         "text": "# 縮排\n\nparagraph\n    **bold**\n    **bold**\n\n    real code  \n    ** keep **\n\n\n    more code after two blanks\n\n```\ncode\n```\n\n    code after fence  \n\n   \t** tab-expanded code **\n",
         "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX040",
+          "name": "emphasis-inner-space",
+          "severity": "warning",
+          "fixable": true,
+          "line": 4,
+          "column": 5,
+          "message": "Remove spaces just inside the bold (**) delimiters."
+        },
+        {
+          "rule": "MDX040",
+          "name": "emphasis-inner-space",
+          "severity": "warning",
+          "fixable": true,
+          "line": 5,
+          "column": 5,
+          "message": "Remove spaces just inside the bold (**) delimiters."
+        },
+        {
+          "rule": "MDX050",
+          "name": "fence-language",
+          "severity": "info",
+          "fixable": false,
+          "line": 13,
+          "column": 1,
+          "message": "Fenced code block has no language. Add one when the language is known, for example ```js."
+        },
+        {
+          "rule": "MDX052",
+          "name": "fence-blank-lines",
+          "severity": "warning",
+          "fixable": true,
+          "line": 15,
+          "column": 1,
+          "message": "Fenced code block ends directly before another block. Add a blank line after it."
+        }
+      ],
+      "fix": {
+        "text": "# 縮排\n\nparagraph\n    **bold**\n    **bold**\n\n    real code  \n    ** keep **\n\n\n    more code after two blanks\n\n```\ncode\n```\n\n    code after fence  \n\n   \t** tab-expanded code **\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 縮排\n\nparagraph\n    ** bold **\n    ** bold **\n\n    real code  \n    ** keep **\n\n\n    more code after two blanks\n\n```\ncode\n```\n    code after fence  \n\n   \t** tab-expanded code **\n",
+        "changed": false,
         "refused": false,
         "reason": ""
       }

@@ -63,6 +63,7 @@
 | MDX085 | error | no | 未關閉的 `$$` 數學區塊 |
 | MDX086 | error | no | 引言巢狀深度超過 `--max-quote-depth`（資源上限） |
 | MDX090 | info | no | 超過指定行長 |
+| MDX091 | warning | yes | 中英、中數空格與正文圓括號（預設停用） |
 
 ## 可自動修正的規則與範例
 
@@ -468,9 +469,17 @@ title: x
 | MDX086 | 無直接對應 |
 | MDX090 | MD013 |
 
+## MDX091：中英混排空格與圓括號
+
+用 `--cjk-typography` 加開，或用 `--rule MDX091` 單獨執行。函式庫選項是 `cjkTypography`。
+
+- 漢字與 ASCII 英文字母或數字之間使用一個普通空格。例如 `使用Rust完成3件` 改成 `使用 Rust 完成 3 件`。Tab、NBSP、全形空格保留。
+- 同一行成對的圓括號統一成半形。括號外側緊接漢字、英文字母或數字時才補一格。保留已有的內外空白。標點旁與未配對括號維持原有間距。例如 `說明（API）如下` 改成 `說明 (API) 如下`。
+- 保護程式碼、數學式、HTML、frontmatter、連結、圖片、URL、email 和參考定義。看似連結的 `[文件]（url）` 也保留，避免改成可點擊的連結。
+
 ## CJK 與貼上來源的常見問題
 
-- **Word / Outlook**：NBSP、彎引號、全形標點、清單階層失落。這個工具只處理 Markdown 語法與 NBSP，不改彎引號或文章語氣。
+- **Word / Outlook**：NBSP、彎引號、全形標點、清單階層失落。預設只處理 Markdown 語法與 NBSP。明確開啟 MDX091 時會整理正文空格與圓括號。
 - **網頁**：零寬字元、NBSP、BOM、CRLF、把 `<p>` 貼成空白行。先跑 `--check` 看 MDX001/002/005/008/009。
 - **Excel**：表格欄數、cell 內換行、pipe。表格相關規則會先檢查 MDX061，再處理 MDX060/063。
 - **VS Code**：fenced code 的語言與縮排。MDX050 只給 info，因為不是每個 code block 都需要語言。

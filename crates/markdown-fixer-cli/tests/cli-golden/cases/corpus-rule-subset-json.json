@@ -14,7 +14,7 @@
     {
       "path": "corpus",
       "copyDir": "fixtures/corpus",
-      "fingerprint": "c9a5bad793652556"
+      "fingerprint": "61ec17d21a22aaca"
     }
   ],
   "expected": {
@@ -281,6 +281,10 @@
       {
         "path": "corpus/regressions/mdx060-gfm-not-a-table.md",
         "fnv": "4ecb31bc8ca4398e"
+      },
+      {
+        "path": "corpus/regressions/mdx091-protected-inline.md",
+        "fnv": "f442e7daeb5d9f73"
       },
       {
         "path": "corpus/regressions/oracle-bom-exposed-by-leading-blanks.md",
@@ -725,6 +729,14 @@
       {
         "path": "corpus/rules/MDX090/trigger.md",
         "fnv": "2ea6b42b51cde724"
+      },
+      {
+        "path": "corpus/rules/MDX091/negative.md",
+        "fnv": "74d2b6b2cc759eb7"
+      },
+      {
+        "path": "corpus/rules/MDX091/trigger.md",
+        "fnv": "612654a750df20d9"
       },
       {
         "path": "corpus/snippets/bom-notepad.md",

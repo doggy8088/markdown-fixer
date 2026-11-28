@@ -42,6 +42,7 @@ pub struct CliOptions {
     pub rules: Option<Vec<String>>,
     pub ignore_rules: Option<Vec<String>>,
     pub heading_list_blank_lines: bool,
+    pub cjk_typography: bool,
     pub max_line_length: usize,
     /// `--max-quote-depth`（oracle `maxQuoteDepth`）；0 表示不限制。
     pub max_quote_depth: usize,
@@ -71,6 +72,7 @@ impl Default for CliOptions {
             rules: None,
             ignore_rules: None,
             heading_list_blank_lines: false,
+            cjk_typography: false,
             max_line_length: 0,
             max_quote_depth: markdown_fixer::DEFAULT_MAX_QUOTE_DEPTH,
             on_limit: markdown_fixer::LimitPolicy::Error,
@@ -90,6 +92,7 @@ impl CliOptions {
             rules: self.rules.clone(),
             ignore_rules: self.ignore_rules.clone(),
             heading_list_blank_lines: self.heading_list_blank_lines,
+            cjk_typography: self.cjk_typography,
             max_line_length: self.max_line_length,
             max_quote_depth: self.max_quote_depth,
             on_limit: self.on_limit,
@@ -200,6 +203,7 @@ pub fn parse_args(
                 )?;
             }
             "--heading-list-blank-lines" => options.heading_list_blank_lines = true,
+            "--cjk-typography" => options.cjk_typography = true,
             "--max-line-length" => {
                 i += 1;
                 options.max_line_length = parse_max_line_length(text.get(i).map(String::as_str))?;

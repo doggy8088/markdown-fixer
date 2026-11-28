@@ -475,3 +475,35 @@ fn quote_depth_limit_flags() {
         );
     }
 }
+
+#[test]
+fn cjk_typography_works_on_stdin_with_and_without_render_guard() {
+    let tmp = TempDir::new("typography-stdin");
+    let input = "😀𠮷Rust完成3件（API）後\n";
+    let check = run(
+        &tmp.path,
+        &["--stdin", "--check", "--json", "--cjk-typography"],
+        Some(input.as_bytes()),
+    );
+    assert_eq!(check.status.code(), Some(1));
+    let json: Value = serde_json::from_slice(&check.stdout).unwrap();
+    let file = &json["files"][0];
+    assert_eq!(file["wouldChange"], true);
+    assert_eq!(file["wouldFix"], 1);
+    assert_eq!(file["problems"][0]["rule"], "MDX091");
+    assert_eq!(file["problems"][0]["column"], 5);
+    for flags in [
+        vec!["--stdin", "--write", "--quiet", "--cjk-typography"],
+        vec![
+            "--stdin",
+            "--write",
+            "--quiet",
+            "--no-render-guard",
+            "--rule=MDX091",
+        ],
+    ] {
+        let fixed = run(&tmp.path, &flags, Some(input.as_bytes()));
+        assert_eq!(fixed.status.code(), Some(0));
+        assert_eq!(text(&fixed.stdout), "😀𠮷 Rust 完成 3 件 (API) 後\n");
+    }
+}

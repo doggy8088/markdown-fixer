@@ -1,6 +1,6 @@
 {
   "source": "edge/frontmatter-hr-no-trap.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -146,6 +146,44 @@
       "fix": {
         "text": "---\n\n這行上面是分隔線，不是 frontmatter。\n\n# Title\n",
         "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX010",
+          "name": "atx-missing-space",
+          "severity": "warning",
+          "fixable": true,
+          "line": 5,
+          "column": 2,
+          "message": "Add a space after the heading marker: \"# \" rather than \"#\"."
+        }
+      ],
+      "fix": {
+        "text": "---\n\n這行上面是分隔線，不是 frontmatter。\n\n# Title\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "---\n\n這行上面是分隔線，不是 frontmatter。\n\n#Title\n",
+        "changed": false,
         "refused": false,
         "reason": ""
       }

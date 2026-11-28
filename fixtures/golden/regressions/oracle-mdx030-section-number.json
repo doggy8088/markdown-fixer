@@ -1,6 +1,6 @@
 {
   "source": "regressions/oracle-mdx030-section-number.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -136,6 +136,44 @@
       "fix": {
         "text": "# T\n\n1. a 是章節編號。\n",
         "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX030",
+          "name": "list-marker-space",
+          "severity": "warning",
+          "fixable": true,
+          "line": 3,
+          "column": 3,
+          "message": "Add a space after the \"1.\" list marker."
+        }
+      ],
+      "fix": {
+        "text": "# T\n\n1. a 是章節編號。\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# T\n\n1.a 是章節編號。\n",
+        "changed": false,
         "refused": false,
         "reason": ""
       }

@@ -1,6 +1,6 @@
 # JS 與 Rust 對照表（porting map）
 
-這份文件列出 oracle（`reference/js/markdown-fixer.mjs` v1.4.0）裡每個函式庫函式對應的 Rust 函式、JS 行號，以及移植時處理過的語意陷阱。要改某個行為前，先在這裡找到 JS 函式與行號，讀 JS 原始碼，再改 Rust。CLI 相關函式（`expandPaths`、`parseArgs`、`main` 等）見 [cli.md](cli.md)。
+這份文件列出 oracle（`reference/js/markdown-fixer.mjs` v1.5.0）裡每個函式庫函式對應的 Rust 函式、JS 行號，以及移植時處理過的語意陷阱。要改某個行為前，先在這裡找到 JS 函式與行號，讀 JS 原始碼，再改 Rust。CLI 相關函式（`expandPaths`、`parseArgs`、`main` 等）見 [cli.md](cli.md)。
 
 模組路徑都相對於 `crates/markdown-fixer/src/`。
 
@@ -42,11 +42,11 @@ oracle 用了大量 lookbehind、lookahead、惰性量詞與回溯語意，而�
 
 | JS | JS 行號 | Rust | 備註 |
 | --- | --- | --- | --- |
-| `RULES` | 10–78 | `rules::RULES`、`lib::rules` | 由 oracle 產生，50 條、20 條可修正；`rules::tests::catalog_shape` 檢查 |
-| `RULE_BY_ID` | 80 | `rules::find`、`lib::rule` | |
-| `makeProblem` | 106–120 | `rules::make_problem`、`rules::Overrides` | `line`、`column` 小於 1 時夾成 1；`Overrides::NONE`、`NOT_FIXABLE`、`severity(..)` 對應 JS 的 `{}`、`{ fixable: false }`、`{ severity }` |
-| `createEnabled` | 134–146 | `rules::Enabled::new`、`Enabled::is` | `rules: Some(vec![])` 停用全部規則（JS 空陣列是 truthy）；MDX033 須明確啟用，MDX090 需要 `max_line_length > 0` |
-| `parseArgs` 的規則檢查 | 2660–2669 | `rules::validate`、`Options::validate` | 先檢查 `rules` 再檢查 `ignore_rules`，回報第一個未知 ID |
+| `RULES` | 10–79 | `rules::RULES`、`lib::rules` | 由 oracle 產生，51 條、21 條可修正；`rules::tests::catalog_shape` 檢查 |
+| `RULE_BY_ID` | 81 | `rules::find`、`lib::rule` | |
+| `makeProblem` | 107–121 | `rules::make_problem`、`rules::Overrides` | `line`、`column` 小於 1 時夾成 1；`Overrides::NONE`、`NOT_FIXABLE`、`severity(..)` 對應 JS 的 `{}`、`{ fixable: false }`、`{ severity }` |
+| `createEnabled` | 135–148 | `rules::Enabled::new`、`Enabled::is` | `rules: Some(vec![])` 停用全部規則（JS 空陣列是 truthy）；MDX033 與 MDX091 須明確啟用，MDX090 需要 `max_line_length > 0` |
+| `parseArgs` 的規則檢查 | 2920–2928 | `rules::validate`、`Options::validate` | 先檢查 `rules` 再檢查 `ignore_rules`，回報第一個未知 ID |
 
 ## 掃描（scan.rs）
 
@@ -132,7 +132,7 @@ oracle 用了大量 lookbehind、lookahead、惰性量詞與回溯語意，而�
 | `QUOTE_OPEN_BY_CLOSE` | 986–989 | `cjk_emphasis::quote_open_of` | v1.2.0。成對全形引號括號，以收尾標點對應開頭標點 |
 | `isEmphasisProseLine` | 1668–1670 | `cjk_emphasis::is_emphasis_prose_line` | |
 | `startsInlineBlockBoundary` | 1672–1674 | `cjk_emphasis::starts_inline_block_boundary` | |
-| `forEachEmphasisParagraph` | 1676–1694 | `cjk_emphasis::emphasis_paragraphs` | 回傳 `(from, to)` 清單，取代 callback |
+| `forEachEmphasisParagraph` | 1678–1696 | `cjk_emphasis::inline_paragraphs` | 回傳 `(from, to)` 清單，取代 callback |
 | `findStarDelimiterRuns` | 1696–1721 | `cjk_emphasis::find_star_delimiter_runs` | |
 | `matchEmphasisRuns` | 1727–1760 | `cjk_emphasis::leftover_runs` | 以索引取代物件身分。演算法改寫：JS 每個 closer 往回逐一掃描，是 O(n²)；Rust 把候選 opener 依 `(len % 3, can_close)` 分成 6 個 stack，dropped 區間用差分陣列最後一次標記，攤銷 O(n)。測試專用的 `leftover_runs_naive` 是直接移植，`leftover_equivalence_tests` 以 20,000 組隨機 run 序列比對兩者結果相同 |
 | `analyzeCjkEmphasis` | 1762–1922 | `cjk_emphasis::analyze` | 沒有 `*` 的段落直接略過。兩個安全修正：收尾端標點（`**X：**Y`）與成對引號（`**「X」**`，v1.2.0）。演算法改寫：JS 對每個候選 closer 重掃全部 leftovers 找 opener、用 `runs.some` 找中間的 run、反向線性找行號，大量 `**X：**Y` 時是 O(n²)；Rust 事先算好每個 leftover 之前最後一個合格 opener，收尾端的「中間沒有 run」改成比較 run 索引、引號形狀直接要求 run 索引相鄰，行號用二分搜尋，每段 O(n log n)。測試專用的 `naive::analyze_naive` 是直接移植 |
@@ -155,14 +155,23 @@ oracle 用了大量 lookbehind、lookahead、惰性量詞與回溯語意，而�
 | `applyTrailingWhitespace` | 2129–2145 | `blank_lines::apply_trailing_whitespace` | 剛好兩個空格的 hard break 保留 |
 | `applyBlankLineNormalization` | 2228–2272 | `blank_lines::apply_blank_line_normalization` | `replace(/\n*$/, '\n')` 手寫為「去掉結尾連續 `\n` 再補一個」 |
 
+## 正文排版（typography.rs）
+
+| JS | JS 行號 | Rust | 備註 |
+| --- | --- | --- | --- |
+| `typographyMask` | 2377 | `typography::typography_mask` | 保護跨行程式碼和數學式、方括號標籤與可能成為連結的全形括號 |
+| `typographyEdits` | 2437 | `typography::typography_edits` | 用 code point 判斷漢字，以 UTF-16 記錄編輯位置 |
+| `typographyReferenceLines` | 2483 | `typography::reference_lines` | 保留可能跨行的參考定義 |
+| `forEachTypographyLine`、`applyTypography` | 2538、2559 | `typography::diagnose`、`typography::apply` | 每行先算編輯，再使用同一組編輯產生診斷與套用修正 |
+
 ## 修正主流程（fix.rs）
 
 | JS | JS 行號 | Rust | 備註 |
 | --- | --- | --- | --- |
-| `BLOCKING_RULES` | 2433 | `fix::blocking_reason` | v1.1.0 加入 MDX086 |
-| `FRONTMATTER_TRAP` | 2435 | `fix::FRONTMATTER_TRAP` | |
-| `fixDocument` | 2437–2495 | `fix::fix_document`、`lib::fix_document` | 最多 6 輪；blocking 規則（MDX081、MDX083、MDX053、MDX085、MDX086）不受 `ignore_rules` 影響。v1.1.0 不再呼叫 `fixListStyle`（MDX031 只回報） |
-| blocking 判斷 | 2338、2349 | `fix::blocking_reason` | |
+| `BLOCKING_RULES` | 2690 | `fix::blocking_reason` | v1.1.0 加入 MDX086 |
+| `FRONTMATTER_TRAP` | 2692 | `fix::FRONTMATTER_TRAP` | |
+| `fixDocument` | 2694–2753 | `fix::fix_document`、`lib::fix_document` | 最多 6 輪；blocking 規則（MDX081、MDX083、MDX053、MDX085、MDX086）不受 `ignore_rules` 影響。v1.1.0 不再呼叫 `fixListStyle`（MDX031 只回報） |
+| blocking 判斷 | 2704、2715 | `fix::blocking_reason` | |
 
 ## 結構診斷與 diagnose（diag 負責）
 
@@ -181,7 +190,7 @@ oracle 用了大量 lookbehind、lookahead、惰性量詞與回溯語意，而�
 | `computeLineLength` | 2274–2290 | `structure::compute_line_length` | MDX090。長度用 `jsstr::code_point_len`；表格行略過 |
 | `dedupeProblems` | 2292–2303 | `diagnose::dedupe_problems` | 以 `rule:line:column:message` 去重；`sort_by` 是穩定排序，規則 ID 為 ASCII，`localeCompare` 等同位元組比較 |
 | `pushAll` | 2320–2322 | `Vec::extend` | v1.1.0 取代 `issues.push(...spread)`，避免問題很多時 `RangeError` |
-| `diagnose` | 2324–2429 | `diagnose::diagnose` | 問題串接順序與 JS 相同。MDX007、MDX070、MDX050、MDX041 迴圈寫在函式內；MDX041 的 lookbehind 樣式原樣交給 `jsregex`，只在單一區段內比對，與 JS 相同 |
+| `diagnose` | 2575–2686 | `diagnose::diagnose` | 問題串接順序與 JS 相同。MDX007、MDX070、MDX050、MDX041 迴圈寫在函式內；MDX041 的 lookbehind 樣式原樣交給 `jsregex`，只在單一區段內比對，與 JS 相同 |
 
 ### diag 的線性比對器
 

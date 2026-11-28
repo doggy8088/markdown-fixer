@@ -1,6 +1,6 @@
 {
   "source": "regressions/mdx031-adjacent-lists.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -178,6 +178,53 @@
           "message": "List uses \"-\" but the first item in this list uses \"*\". A different bullet marker starts a new list in CommonMark, so this is not fixed automatically; use one marker if this is one list."
         }
       ],
+      "fix": {
+        "text": "# T\n\n* 再扣活動贈點\n- 最後扣一般點數\n\n* a\n\n- b\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX031",
+          "name": "list-marker-style",
+          "severity": "warning",
+          "fixable": false,
+          "line": 4,
+          "column": 1,
+          "message": "List uses \"-\" but the first item in this list uses \"*\". A different bullet marker starts a new list in CommonMark, so this is not fixed automatically; use one marker if this is one list."
+        },
+        {
+          "rule": "MDX031",
+          "name": "list-marker-style",
+          "severity": "warning",
+          "fixable": false,
+          "line": 8,
+          "column": 1,
+          "message": "List uses \"-\" but the first item in this list uses \"*\". A different bullet marker starts a new list in CommonMark, so this is not fixed automatically; use one marker if this is one list."
+        }
+      ],
+      "fix": {
+        "text": "# T\n\n* 再扣活動贈點\n- 最後扣一般點數\n\n* a\n\n- b\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
       "fix": {
         "text": "# T\n\n* 再扣活動贈點\n- 最後扣一般點數\n\n* a\n\n- b\n",
         "changed": false,

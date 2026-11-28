@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX012/trigger.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -200,6 +200,53 @@
       "fix": {
         "text": "# 文件標題\n\n## 安裝\n\n內容。\n",
         "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX012",
+          "name": "atx-closing-hashes",
+          "severity": "warning",
+          "fixable": true,
+          "line": 1,
+          "column": 7,
+          "message": "Remove optional closing hashes from the heading; they add noise and are easy to miscount."
+        },
+        {
+          "rule": "MDX012",
+          "name": "atx-closing-hashes",
+          "severity": "warning",
+          "fixable": true,
+          "line": 3,
+          "column": 6,
+          "message": "Remove optional closing hashes from the heading; they add noise and are easy to miscount."
+        }
+      ],
+      "fix": {
+        "text": "# 文件標題\n\n## 安裝\n\n內容。\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 文件標題 #\n\n## 安裝 ##\n\n內容。\n",
+        "changed": false,
         "refused": false,
         "reason": ""
       }

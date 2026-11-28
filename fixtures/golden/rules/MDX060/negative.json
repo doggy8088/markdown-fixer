@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX060/negative.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -81,6 +81,34 @@
       "options": {
         "maxQuoteDepth": 3,
         "onLimit": "ignore"
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 表格\n\n| 名稱 | 說明 |\n| --- | :---: |\n| a | b |\n\nfoo | -- | bar 是散文，不是表格。\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 表格\n\n| 名稱 | 說明 |\n| --- | :---: |\n| a | b |\n\nfoo | -- | bar 是散文，不是表格。\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
       },
       "diagnose": [],
       "fix": {

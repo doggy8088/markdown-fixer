@@ -1,0 +1,236 @@
+{
+  "source": "rules/MDX091/negative.md",
+  "referenceVersion": "1.5.0",
+  "cases": [
+    {
+      "name": "default",
+      "options": {},
+      "diagnose": [
+        {
+          "rule": "MDX084",
+          "name": "fullwidth-markdown-syntax",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "Full-width punctuation is being used for Markdown syntax. Use ASCII # for headings, -, *, or + for bullets, and [ ] ( ) for links and images."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 11,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        }
+      ],
+      "fix": {
+        "text": "---\nname: 中文API（內容）3\n---\n\n中文 API，中文 3，ＡＰＩ中文，文😀3，前（未配對\n\n［文件］（url中文API）與[文件]（url中文API），[連結API][參照API]\n![中文API（內容）3](<a(中文API)>) 和 <https://example.test/中文API（內容）3>\n\n行內 ``中文API\n2. 中文API（內容）3\n| 中文API（內容）3\n``\n\n```text\n中文API（內容）3\n```\n\n~~~text\n中文API（內容）3\n~~~\n\n    中文API（內容）3\n\n$$\n中文API（內容）3\n$$\n\n行內 $中文API（內容）3$ 與 <code>中文API（內容）3</code>\n\n<!-- 中文API（內容）3 -->\n\n[參照API]: https://example.test \"中文API（內容）3\"\n\n[多行標題]: /path \"第一行\n中文API（內容）3\"\n\n[多行路徑]:\n/中文API（內容）3\n\"中文API（內容）3\"\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "snippet",
+      "options": {
+        "ignoreRules": [
+          "MDX003"
+        ]
+      },
+      "diagnose": [
+        {
+          "rule": "MDX084",
+          "name": "fullwidth-markdown-syntax",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "Full-width punctuation is being used for Markdown syntax. Use ASCII # for headings, -, *, or + for bullets, and [ ] ( ) for links and images."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 11,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        }
+      ],
+      "fix": {
+        "text": "---\nname: 中文API（內容）3\n---\n\n中文 API，中文 3，ＡＰＩ中文，文😀3，前（未配對\n\n［文件］（url中文API）與[文件]（url中文API），[連結API][參照API]\n![中文API（內容）3](<a(中文API)>) 和 <https://example.test/中文API（內容）3>\n\n行內 ``中文API\n2. 中文API（內容）3\n| 中文API（內容）3\n``\n\n```text\n中文API（內容）3\n```\n\n~~~text\n中文API（內容）3\n~~~\n\n    中文API（內容）3\n\n$$\n中文API（內容）3\n$$\n\n行內 $中文API（內容）3$ 與 <code>中文API（內容）3</code>\n\n<!-- 中文API（內容）3 -->\n\n[參照API]: https://example.test \"中文API（內容）3\"\n\n[多行標題]: /path \"第一行\n中文API（內容）3\"\n\n[多行路徑]:\n/中文API（內容）3\n\"中文API（內容）3\"\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "line-length-80",
+      "options": {
+        "maxLineLength": 80
+      },
+      "diagnose": [
+        {
+          "rule": "MDX084",
+          "name": "fullwidth-markdown-syntax",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "Full-width punctuation is being used for Markdown syntax. Use ASCII # for headings, -, *, or + for bullets, and [ ] ( ) for links and images."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 11,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        }
+      ],
+      "fix": {
+        "text": "---\nname: 中文API（內容）3\n---\n\n中文 API，中文 3，ＡＰＩ中文，文😀3，前（未配對\n\n［文件］（url中文API）與[文件]（url中文API），[連結API][參照API]\n![中文API（內容）3](<a(中文API)>) 和 <https://example.test/中文API（內容）3>\n\n行內 ``中文API\n2. 中文API（內容）3\n| 中文API（內容）3\n``\n\n```text\n中文API（內容）3\n```\n\n~~~text\n中文API（內容）3\n~~~\n\n    中文API（內容）3\n\n$$\n中文API（內容）3\n$$\n\n行內 $中文API（內容）3$ 與 <code>中文API（內容）3</code>\n\n<!-- 中文API（內容）3 -->\n\n[參照API]: https://example.test \"中文API（內容）3\"\n\n[多行標題]: /path \"第一行\n中文API（內容）3\"\n\n[多行路徑]:\n/中文API（內容）3\n\"中文API（內容）3\"\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "keep-encoding",
+      "options": {
+        "ignoreRules": [
+          "MDX001",
+          "MDX002"
+        ]
+      },
+      "diagnose": [
+        {
+          "rule": "MDX084",
+          "name": "fullwidth-markdown-syntax",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "Full-width punctuation is being used for Markdown syntax. Use ASCII # for headings, -, *, or + for bullets, and [ ] ( ) for links and images."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 11,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        }
+      ],
+      "fix": {
+        "text": "---\nname: 中文API（內容）3\n---\n\n中文 API，中文 3，ＡＰＩ中文，文😀3，前（未配對\n\n［文件］（url中文API）與[文件]（url中文API），[連結API][參照API]\n![中文API（內容）3](<a(中文API)>) 和 <https://example.test/中文API（內容）3>\n\n行內 ``中文API\n2. 中文API（內容）3\n| 中文API（內容）3\n``\n\n```text\n中文API（內容）3\n```\n\n~~~text\n中文API（內容）3\n~~~\n\n    中文API（內容）3\n\n$$\n中文API（內容）3\n$$\n\n行內 $中文API（內容）3$ 與 <code>中文API（內容）3</code>\n\n<!-- 中文API（內容）3 -->\n\n[參照API]: https://example.test \"中文API（內容）3\"\n\n[多行標題]: /path \"第一行\n中文API（內容）3\"\n\n[多行路徑]:\n/中文API（內容）3\n\"中文API（內容）3\"\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "headings-only",
+      "options": {
+        "rules": [
+          "MDX010",
+          "MDX011",
+          "MDX012",
+          "MDX013",
+          "MDX033"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "---\nname: 中文API（內容）3\n---\n\n中文 API，中文 3，ＡＰＩ中文，文😀3，前（未配對\n\n［文件］（url中文API）與[文件]（url中文API），[連結API][參照API]\n![中文API（內容）3](<a(中文API)>) 和 <https://example.test/中文API（內容）3>\n\n行內 ``中文API\n2. 中文API（內容）3\n| 中文API（內容）3\n``\n\n```text\n中文API（內容）3\n```\n\n~~~text\n中文API（內容）3\n~~~\n\n    中文API（內容）3\n\n$$\n中文API（內容）3\n$$\n\n行內 $中文API（內容）3$ 與 <code>中文API（內容）3</code>\n\n<!-- 中文API（內容）3 -->\n\n[參照API]: https://example.test \"中文API（內容）3\"\n\n[多行標題]: /path \"第一行\n中文API（內容）3\"\n\n[多行路徑]:\n/中文API（內容）3\n\"中文API（內容）3\"\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "quote-depth-3-ignore",
+      "options": {
+        "maxQuoteDepth": 3,
+        "onLimit": "ignore"
+      },
+      "diagnose": [
+        {
+          "rule": "MDX084",
+          "name": "fullwidth-markdown-syntax",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "Full-width punctuation is being used for Markdown syntax. Use ASCII # for headings, -, *, or + for bullets, and [ ] ( ) for links and images."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 11,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        }
+      ],
+      "fix": {
+        "text": "---\nname: 中文API（內容）3\n---\n\n中文 API，中文 3，ＡＰＩ中文，文😀3，前（未配對\n\n［文件］（url中文API）與[文件]（url中文API），[連結API][參照API]\n![中文API（內容）3](<a(中文API)>) 和 <https://example.test/中文API（內容）3>\n\n行內 ``中文API\n2. 中文API（內容）3\n| 中文API（內容）3\n``\n\n```text\n中文API（內容）3\n```\n\n~~~text\n中文API（內容）3\n~~~\n\n    中文API（內容）3\n\n$$\n中文API（內容）3\n$$\n\n行內 $中文API（內容）3$ 與 <code>中文API（內容）3</code>\n\n<!-- 中文API（內容）3 -->\n\n[參照API]: https://example.test \"中文API（內容）3\"\n\n[多行標題]: /path \"第一行\n中文API（內容）3\"\n\n[多行路徑]:\n/中文API（內容）3\n\"中文API（內容）3\"\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX084",
+          "name": "fullwidth-markdown-syntax",
+          "severity": "warning",
+          "fixable": false,
+          "line": 7,
+          "column": 1,
+          "message": "Full-width punctuation is being used for Markdown syntax. Use ASCII # for headings, -, *, or + for bullets, and [ ] ( ) for links and images."
+        },
+        {
+          "rule": "MDX032",
+          "name": "list-blank-lines",
+          "severity": "warning",
+          "fixable": false,
+          "line": 11,
+          "column": 1,
+          "message": "List starts directly after a paragraph. Add a blank line before it so the list boundary is unambiguous."
+        }
+      ],
+      "fix": {
+        "text": "---\nname: 中文API（內容）3\n---\n\n中文 API，中文 3，ＡＰＩ中文，文😀3，前（未配對\n\n［文件］（url中文API）與[文件]（url中文API），[連結API][參照API]\n![中文API（內容）3](<a(中文API)>) 和 <https://example.test/中文API（內容）3>\n\n行內 ``中文API\n2. 中文API（內容）3\n| 中文API（內容）3\n``\n\n```text\n中文API（內容）3\n```\n\n~~~text\n中文API（內容）3\n~~~\n\n    中文API（內容）3\n\n$$\n中文API（內容）3\n$$\n\n行內 $中文API（內容）3$ 與 <code>中文API（內容）3</code>\n\n<!-- 中文API（內容）3 -->\n\n[參照API]: https://example.test \"中文API（內容）3\"\n\n[多行標題]: /path \"第一行\n中文API（內容）3\"\n\n[多行路徑]:\n/中文API（內容）3\n\"中文API（內容）3\"\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "---\nname: 中文API（內容）3\n---\n\n中文 API，中文 3，ＡＰＩ中文，文😀3，前（未配對\n\n［文件］（url中文API）與[文件]（url中文API），[連結API][參照API]\n![中文API（內容）3](<a(中文API)>) 和 <https://example.test/中文API（內容）3>\n\n行內 ``中文API\n2. 中文API（內容）3\n| 中文API（內容）3\n``\n\n```text\n中文API（內容）3\n```\n\n~~~text\n中文API（內容）3\n~~~\n\n    中文API（內容）3\n\n$$\n中文API（內容）3\n$$\n\n行內 $中文API（內容）3$ 與 <code>中文API（內容）3</code>\n\n<!-- 中文API（內容）3 -->\n\n[參照API]: https://example.test \"中文API（內容）3\"\n\n[多行標題]: /path \"第一行\n中文API（內容）3\"\n\n[多行路徑]:\n/中文API（內容）3\n\"中文API（內容）3\"\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    }
+  ]
+}

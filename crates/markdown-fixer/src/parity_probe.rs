@@ -130,6 +130,10 @@ fn probe_options() -> crate::Options {
             .get("headingListBlankLines")
             .and_then(serde_json::Value::as_bool)
             .unwrap_or(false),
+        cjk_typography: v
+            .get("cjkTypography")
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false),
         max_line_length: v.get("maxLineLength").and_then(|x| x.as_u64()).unwrap_or(0) as usize,
         ..Default::default()
     }

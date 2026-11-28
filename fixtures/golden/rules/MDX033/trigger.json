@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX033/trigger.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -100,6 +100,34 @@
       "options": {
         "maxQuoteDepth": 3,
         "onLimit": "ignore"
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 使用說明\n1. 複製內容\n2. 貼上內容\n\n## 多行清單\n\n10) 外層\n    - 內層\n      - 子項目\n        子項目續行\n## 清單後的標題\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 使用說明\n1. 複製內容\n2. 貼上內容\n\n## 多行清單\n\n10) 外層\n    - 內層\n      - 子項目\n        子項目續行\n## 清單後的標題\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
       },
       "diagnose": [],
       "fix": {

@@ -1,6 +1,6 @@
 //! markdown-fixer：安全、行導向的 Markdown 語法檢查與自動修正函式庫。
 //!
-//! 這是 `markdown-autocorrect` skill 的 `markdown-fixer.mjs`（v1.0.0，見
+//! 這是 `markdown-autocorrect` skill 的 `markdown-fixer.mjs`（見
 //! `reference/js/`）的 Rust 移植版。行為以 JS 參考實作為準（oracle），規格見
 //! repo 根目錄的 `PRD.md`。本 crate 不做任何 I/O。
 //!
@@ -11,7 +11,7 @@
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// 對齊的 JS 參考實作版本（`reference/js/markdown-fixer.mjs` 的 `VERSION`）。
-pub const REFERENCE_VERSION: &str = "1.4.0";
+pub const REFERENCE_VERSION: &str = "1.5.0";
 
 /// 問題嚴重度。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -86,6 +86,8 @@ pub struct Options {
     pub ignore_rules: Option<Vec<String>>,
     /// 加開 `MDX033`（JS `headingListBlankLines`），預設關閉。
     pub heading_list_blank_lines: bool,
+    /// 加開 `MDX091`（JS `cjkTypography`），預設關閉。
+    pub cjk_typography: bool,
     /// `MDX090` 行長上限；0 表示停用 MDX090。
     pub max_line_length: usize,
     /// 引言（`>`）巢狀深度上限，超過時依 [`Options::on_limit`] 處理；0 表示不限制。
@@ -106,6 +108,7 @@ impl Default for Options {
             rules: None,
             ignore_rules: None,
             heading_list_blank_lines: false,
+            cjk_typography: false,
             max_line_length: 0,
             max_quote_depth: DEFAULT_MAX_QUOTE_DEPTH,
             on_limit: LimitPolicy::Error,
@@ -212,4 +215,5 @@ mod rules;
 mod scan;
 mod structure;
 mod table;
+mod typography;
 mod unicode_tables;

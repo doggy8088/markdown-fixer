@@ -1,12 +1,12 @@
 # 與 oracle 的一致性（parity）
 
-這份文件說明 Rust 版與 JS 參考實作（oracle，`reference/js/markdown-fixer.mjs` v1.4.0）一致是什麼意思、golden 檔怎麼產生、oracle 升版怎麼同步，並記錄刻意差異與 oracle 的疑似問題。測試怎麼跑見 [testing.md](testing.md)。
+這份文件說明 Rust 版與 JS 參考實作（oracle，`reference/js/markdown-fixer.mjs` v1.5.0）一致是什麼意思、golden 檔怎麼產生、oracle 升版怎麼同步，並記錄刻意差異與 oracle 的疑似問題。測試怎麼跑見 [testing.md](testing.md)。
 
 ## 一致性的定義
 
 **函式庫層級**：同一份輸入文字與同一組選項下，`diagnose` 回傳的問題清單與 JS `diagnose` 完全相同，包括元素順序與每個欄位（`rule`、`name`、`severity`、`fixable`、`line`、`column`、`message`）；`fix_document` 回傳的 `text`、`changed`、`refused`、`reason` 與 JS `fixDocument` 完全相同。`column` 的單位是 UTF-16 code unit。比對時 Rust 一律以 `render_guard = false` 執行（PRD〈6.9〉）；渲染保護開啟時，只有被它擋下的修正（`FixResult::skipped`）會與 oracle 不同。
 
-**CLI 層級**：旗標、結束碼、文字輸出、`--json` 結構與 oracle CLI 相同，只有下面〈刻意差異〉列出的項目例外。CLI 的 golden 由 `scripts/gen-cli-golden.mjs` 產生（目前 94 個案例，含 `--max-quote-depth`／`--on-limit` 的 12 個），細節見 [cli.md](cli.md)。`cli_golden.rs` 把每個案例重播兩次：
+**CLI 層級**：旗標、結束碼、文字輸出、`--json` 結構與 oracle CLI 相同，只有下面〈刻意差異〉列出的項目例外。CLI 的 golden 由 `scripts/gen-cli-golden.mjs` 產生（目前 100 個案例，包含 6 個 MDX091 案例），細節見 [cli.md](cli.md)。`cli_golden.rs` 把每個案例重播兩次：
 
 - 在參數最前面加上 `--no-render-guard`，輸出必須與 golden 逐位元組相同。
 - 照原樣（渲染保護開啟），輸出只能在渲染保護擋下修正時不同；文字輸出裡要看得到 `Fix not applied`、`--quiet` 時的 `Render guard skipped ...` 摘要行，或 `--json` 的 `skippedFixes`。
@@ -14,11 +14,11 @@
 兩個容易誤會的地方：
 
 - **問題會排序**：oracle 的 `dedupeProblems`（`markdown-fixer.mjs` 第 2292 行）先以 `rule:line:column:message` 去重，再以行號、欄號、規則 ID 做穩定排序（規則 ID 用 `localeCompare`，但 ID 都是 ASCII，結果與一般字串比較相同）。同一行同一欄同一規則的多個問題保留產生順序。
-- **規則目錄**：v1.4.0 有 50 條規則，其中 20 條可自動修正。目錄一致性以 `fixtures/golden/rules.json` 比對。
+- **規則目錄**：v1.5.0 有 51 條規則，其中 21 條可自動修正。目錄一致性以 `fixtures/golden/rules.json` 比對。
 
 ## Golden 檔怎麼產生
 
-`scripts/gen-golden.mjs` 直接 import oracle 的 `diagnose` 與 `fixDocument`，對 `fixtures/corpus/` 下每一份 `.md`／`.markdown` 文件跑六組選項：
+`scripts/gen-golden.mjs` 直接 import oracle 的 `diagnose` 與 `fixDocument`，對 `fixtures/corpus/` 下每一份 `.md`／`.markdown` 文件跑八組選項：
 
 | 名稱 | 選項 | 用途 |
 | --- | --- | --- |
@@ -28,6 +28,8 @@
 | `keep-encoding` | `{"ignoreRules":["MDX001","MDX002"]}` | 保留 BOM 與行尾 |
 | `headings-only` | `{"rules":["MDX010","MDX011","MDX012","MDX013","MDX033"]}` | 標題格式與標題和清單之間的空行 |
 | `quote-depth-3-ignore` | `{"maxQuoteDepth":3,"onLimit":"ignore"}` | 資源上限的 `ignore` 模式（v1.1.0） |
+| `cjk-typography` | `{"cjkTypography":true}` | 加開 MDX091 |
+| `cjk-typography-only` | `{"rules":["MDX091"]}` | 單獨執行 MDX091 |
 
 讀檔方式與 oracle CLI 的 `readMarkdownFile` 相同：含 NUL 位元組就拒絕、以嚴格 UTF-8 解碼、保留 BOM。輸出寫到 `fixtures/golden/<相同相對路徑>.json`，格式如下：
 
@@ -49,7 +51,7 @@
 - 鍵的順序固定，2 個空格縮排，結尾一個換行。
 - NBSP、零寬字元、U+FEFF、U+3000、U+2028 等不可見字元寫成 `\uXXXX`，讓 `git diff` 看得出差異；JSON 語意不變。
 - `fixtures/golden/rules.json` 是 oracle 的規則目錄，Rust 測試用它比對 `rules()`。
-- 產生 golden 時也做語料自我檢查：`rules/<ID>/trigger.md` 必須回報該規則、`negative.md` 不可回報（MDX090 用 `line-length-80`，其餘用 `default`）；blocking 規則的 trigger 與 `edge/blocking-*`、`edge/frontmatter-trap-*` 必須被拒絕修正；每條規則至少在語料某處被回報一次。檢查失敗時結束碼為 1。
+- 產生 golden 時也做語料自我檢查：`rules/<ID>/trigger.md` 必須回報該規則、`negative.md` 不可回報（預設停用的規則用各自的啟用選項，其餘用 `default`）；blocking 規則的 trigger 與 `edge/blocking-*`、`edge/frontmatter-trap-*` 必須被拒絕修正；每條規則至少在語料某處被回報一次。檢查失敗時結束碼為 1。
 - 最後會連帶執行 `scripts/gen-cli-golden.mjs`（CLI 的 golden 記錄了語料的指紋），可用 `--no-cli` 跳過。
 
 ```sh
@@ -115,6 +117,11 @@ oracle 的原始碼在 GitHub `doggy8088/skills` repo 的 `skills/markdown-autoc
 5. 渲染保護（PRD〈6.9〉）：`render_guard` 預設開啟，CLI 以 `--no-render-guard` 關閉。開啟時，會意外改變渲染結果的版面類修正，以及超出範圍的修復類修正不套用，記錄在 `FixResult::skipped` 與 CLI 的 `skippedFixes`；對應的問題仍出現在診斷中。關閉時與 oracle 逐位元組相同。
 
 函式庫層級在 `render_guard = false` 時沒有刻意差異。效能上 Rust 不得有 oracle 的平方或指數時間（見〈oracle 疑似問題〉），但輸出必須相同。
+
+## v1.5.0 的變更
+
+- 新增預設停用的 MDX091。JS 與 Rust 共用同一套 UTF-16 編輯與保護規則。Rust 的渲染保護比較 CommonMark/GFM 結構，允許預期的正文空格與括號變更。
+- 語料涵蓋正例、保護區域與跨行 Markdown 構造。CLI golden 覆蓋加開、單獨執行、排除與停用。
 
 ## v1.4.0 的變更
 

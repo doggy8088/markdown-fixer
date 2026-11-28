@@ -112,12 +112,12 @@ line info 的主要欄位：
 
 ## diagnose 的流程
 
-`diagnose(text, options)`（第 1992 行）只檢查、不修改輸入，回傳問題清單。
+`diagnose(text, options)`只檢查、不修改輸入，回傳問題清單。
 
 1. **編碼檢查**：原文開頭是 BOM 回報 MDX001；原文含 `\r` 回報 MDX002（行號是第一個 `\r` 所在的行）。
 2. **掃描**：對正規化後的文字跑 `scanDocument`，收集 MDX051、MDX053、MDX081、MDX083、MDX085。
 3. **單行修正（只取問題）**：每一個非保護行依序經過 `fixHeading` → `fixBlockquote` → `fixListMarker` → `fixEmphasis` → `fixNbsp`（JS `transformLine`）。每一步收到的是前一步的輸出，所以後面步驟的欄號是相對於已修正的行。
-4. **原文的空白檢查**：MDX004 行尾空白、URL 內的 MDX008、MDX009 零寬字元、MDX003／MDX005／MDX006 空行。這些看的是原本的行，不是步驟 3 的輸出。
+4. **原文的空白檢查**：MDX004 行尾空白、URL 內的 MDX008、MDX009 零寬字元、MDX003／MDX005／MDX006 空行，以及 MDX091 正文排版。這些看的是原本的行，不是步驟 3 的輸出。
 5. **重新掃描**：把步驟 3 修正後的行接起來，再跑一次 `scanDocument`。
 6. **結構檢查**：在修正後的文字上依序跑標題（MDX014 到 MDX019）、清單（MDX031、MDX035、MDX032）、表格（MDX061、MDX063、MDX060）、參考連結（MDX074、MDX071、MDX075、MDX072、MDX073）、MDX080、MDX084、MDX042、空行（MDX013、MDX033、MDX052、MDX062、MDX082）、MDX090。
 7. **其他逐行檢查**：MDX007、MDX070、MDX050、MDX041。
@@ -129,7 +129,7 @@ line info 的主要欄位：
 
 ## fix_document 的流程
 
-`fix_document(text, options)`（JS `fixDocument`，第 2101 行）回傳 `text`、`changed`、`refused`、`reason`。
+`fix_document(text, options)`（JS `fixDocument`）回傳 `text`、`changed`、`refused`、`reason`。
 
 ```text
 原文
@@ -150,6 +150,7 @@ line info 的主要欄位：
  │  7. MDX003／005／006 空行正規化（applyBlankLineNormalization）
  ▼
 迴圈後再檢查 frontmatter 陷阱 ─────────> 拒絕
+ │  MDX091 正文空格與圓括號（需啟用）
  │  與正規化後的原文相同且編碼沒變 ──> 回傳原文，changed = false
  │  停用 MDX001 時把 BOM 加回去
  │  停用 MDX002 時把 \n 換回原本的行尾

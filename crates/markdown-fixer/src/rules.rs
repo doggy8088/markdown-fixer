@@ -407,6 +407,14 @@ pub(crate) static RULES: &[Rule] = &[
         fixable: false,
         summary: "Keep prose lines within the configured limit.",
     },
+    Rule {
+        id: crate::typography::RULE,
+        name: "cjk-typography",
+        category: "style",
+        severity: Severity::Warning,
+        fixable: true,
+        summary: "Normalize CJK spacing and paired parentheses in prose.",
+    },
 ];
 
 /// 依 ID 查規則（JS 的 `RULE_BY_ID.get`）。
@@ -477,6 +485,7 @@ pub(crate) struct Enabled {
     include: Option<HashSet<String>>,
     ignore: Option<HashSet<String>>,
     heading_list_blank_lines: bool,
+    cjk_typography: bool,
     max_line_length: usize,
     /// 資源上限（JS 掛在 `isEnabled.limits`），每次掃描都要用同一組。
     pub(crate) limits: Limits,
@@ -492,6 +501,7 @@ impl Enabled {
                 .as_ref()
                 .map(|v| v.iter().cloned().collect()),
             heading_list_blank_lines: options.heading_list_blank_lines,
+            cjk_typography: options.cjk_typography,
             max_line_length: options.max_line_length,
             limits: Limits::new(options),
         }
@@ -510,6 +520,9 @@ impl Enabled {
             }
         }
         if rule_id == "MDX033" && self.include.is_none() && !self.heading_list_blank_lines {
+            return false;
+        }
+        if rule_id == crate::typography::RULE && self.include.is_none() && !self.cjk_typography {
             return false;
         }
         if rule_id == "MDX090" && self.max_line_length == 0 {
@@ -540,10 +553,10 @@ mod tests {
 
     #[test]
     fn catalog_shape() {
-        assert_eq!(RULES.len(), 50);
-        assert_eq!(RULES.iter().filter(|r| r.fixable).count(), 20);
+        assert_eq!(RULES.len(), 51);
+        assert_eq!(RULES.iter().filter(|r| r.fixable).count(), 21);
         assert_eq!(RULES[0].id, "MDX001");
-        assert_eq!(RULES[RULES.len() - 1].id, "MDX090");
+        assert_eq!(RULES[RULES.len() - 1].id, "MDX091");
     }
 
     #[test]

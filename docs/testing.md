@@ -53,7 +53,7 @@ node scripts/fuzz-parity.mjs --count 2000 --seed 7     # 隨機文件差異測�
 - 第一個不同的問題（索引、oracle 與 Rust 各自的內容），或修正後文字第一個不同的行。
 - 重現指令：`scripts/parity.sh` 與 `cargo run --example dump`。
 
-只想看某些檔案時，設定 `MDFIX_GOLDEN_FILTER=<路徑子字串>`。另外兩個測試檢查規則目錄與 `fixtures/golden/rules.json` 相同，以及每份語料都有對應的 golden。
+只想看某些檔案時，設定 `MDFIX_GOLDEN_FILTER=<路徑子字串>`。另外兩個測試檢查規則目錄與 `fixtures/golden/rules.json` 相同，以及每份語料都有對應的 golden。MDX091 在加開與單獨執行兩組選項下驗證 Unicode 欄號、空格、巢狀括號及跨行保護。
 
 `fixtures/.gitattributes` 設定 `* -text`，讓 git 不要改寫語料的 CRLF 與 BOM。
 

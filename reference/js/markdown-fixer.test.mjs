@@ -45,7 +45,7 @@ function runCli(args, options = {}) {
 }
 
 test('rule catalog is well formed and unique', () => {
-  assert.equal(VERSION, '1.4.0');
+  assert.equal(VERSION, '1.5.0');
   const ids = RULES.map((rule) => rule.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const rule of RULES) {
@@ -511,7 +511,7 @@ test('parseArgs handles modes, rule lists, limits, and errors', () => {
 test('CLI reports version, rules, and check results', (t) => {
   const version = runCli(['--version']);
   assert.equal(version.status, 0);
-  assert.match(version.stdout, /markdown-fixer 1\.4\.0/);
+  assert.match(version.stdout, /markdown-fixer 1\.5\.0/);
 
   const list = runCli(['--list-rules']);
   assert.equal(list.status, 0);
@@ -1057,4 +1057,137 @@ test('MDX033 recognizes list tails with indented continuation text and nested it
     assert.deepEqual(diagnose(input, options), [], input);
     assert.equal(fixed(input, options), input);
   }
+});
+
+test('MDX091 applies only when explicitly enabled and reports the first UTF-16 edit per line', () => {
+  const input = '😀𠮷Rust完成3件\nAPI中文\n';
+  const output = '😀𠮷 Rust 完成 3 件\nAPI 中文\n';
+  const options = { rules: ['MDX091'] };
+  assert.equal(fixed(input), input);
+  assert.equal(fixed(input, { cjkTypography: false }), input);
+  assert.equal(fixed(input, { cjkTypography: true }), output);
+  assert.equal(fixed(input, { cjkTypography: true, ignoreRules: ['MDX091'] }), input);
+  assert.equal(fixed(input, { cjkTypography: true, rules: ['MDX003'] }), input);
+  assert.equal(fixed(input, options), output);
+  const problems = diagnose(input, options);
+  assert.deepEqual(problems, [[1, 5], [2, 4]].map(([line, column]) => ({
+    rule: 'MDX091', name: 'cjk-typography', severity: 'warning', fixable: true,
+    line, column, message: 'Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose.'
+  })));
+  assert.deepEqual(diagnose(output, options), []);
+});
+
+test('MDX091 normalizes only the specified boundaries in prose', () => {
+  const options = { rules: ['MDX091'] };
+  const examples = [
+    ['中文API API中文 中文123 123中文', '中文 API API 中文 中文 123 123 中文'],
+    ['中文  API API  中文 中文  123 123  中文', '中文 API API 中文 中文 123 123 中文'],
+    ['中文 API API 中文 中文 123 123 中文'],
+    ['純中文 plain English API123 文，API 文😀3 文ＡＰＩ ３文'],
+    ['文\tAPI 文\u00A0API 文\u3000API 文 \u00A0 API'],
+    ['說明（API）如下。', '說明 (API) 如下。'],
+    ['A（例）B 1（例）2 前(API)後', 'A (例) B 1 (例) 2 前 (API) 後'],
+    ['前（API)後 前(API）後', '前 (API) 後 前 (API) 後'],
+    ['甲  （ API ）  乙', '甲  ( API )  乙'],
+    ['甲\t（API）\t乙', '甲\t(API)\t乙'],
+    ['（API）！\n？（API）\n， （API）！', '(API)！\n？(API)\n， (API)！'],
+    ['A（B（C）D）E 甲（）乙 （x）（y）', 'A (B (C) D) E 甲 () 乙 (x)(y)'],
+    ['前（API\nAPI）後\n前（A（）', '前（API\nAPI）後\n前（A ()'],
+    ['# 標題Rust\n\n- 條目（API）文\n\n> > 說明3個\n\n**用Rust寫**',
+      '# 標題 Rust\n\n- 條目 (API) 文\n\n> > 說明 3 個\n\n**用 Rust 寫**'],
+    ['| 中文API |\n| --- |\n| 中文（API）3 |', '| 中文 API |\n| --- |\n| 中文 (API) 3 |'],
+    ['\uFEFF中文API\r\n3個', '\uFEFF中文 API\r\n3 個'],
+    ['中文API\r3個', '中文 API\r3 個'],
+    [''], ['中文 API']
+  ];
+  for (const [input, expected = input] of examples) {
+    const result = fixDocument(input, options);
+    assert.equal(result.text, expected, input);
+    assert.equal(result.changed, input !== expected, input);
+    assert.equal(result.refused, false, input);
+    assert.equal(fixed(expected, options), expected, input);
+    assert.deepEqual(diagnose(expected, options), [], input);
+  }
+});
+
+test('MDX091 protects code, Markdown syntax, and metadata while still fixing adjacent prose', () => {
+  const protectedSpans = [
+    '`中文API（內容）3`',
+    '``中文API\n（內容）3\n`中文API`\n``',
+    '`中文API\n2. 中文API（內容）3\n| 中文API（內容）3\n`',
+    '`中文API\n[ref]: path\n中文API（內容）3\n`',
+    '$中文API（內容）3$',
+    '$中文API\n（內容）3$',
+    '<span title="中文API（內容）3">',
+    '<span\n title="中文API（內容）3">',
+    '<code>中文API（內容）3</code>',
+    '<!-- 中文API（內容）3 -->',
+    '<!-- 中文API\n（內容）3 -->',
+    '[中文API（內容）3](https://example.test/中文API "中文API（內容）3")',
+    '![中文API（內容）3](<a(中文API)>)',
+    '[中[文API]（內容）3](https://example.test)',
+    '[中文API][參照API（內容）3]',
+    '[中文API][]',
+    '[中文API]',
+    '[文件]（url中文API）',
+    '[文件]（https://example.test/中文API）',
+    '![圖片]（url中文API）',
+    '［文件］（url中文API）',
+    '[中文API](\nhttps://example.test/中文API\n"標題（內容）3"\n)',
+    '[中文API](a\'b "中文API（內容）3")',
+    'https://example.test/中文API（內容）3',
+    '<https://example.test/中文API（內容）3>',
+    'x3@example.test',
+    '\\（API）',
+    '\\(API）'
+  ];
+  const options = { rules: ['MDX091'] };
+  for (const span of protectedSpans) {
+    assert.deepEqual(diagnose(`前文 ${span} 後文`, options), [], span);
+    assert.equal(fixed(`寫Rust ${span} 讀API`, options), `寫 Rust ${span} 讀 API`, span);
+  }
+  const protectedBlocks = [
+    '---\nname: 中文API（內容）3\n---',
+    '```中文API\n中文API（內容）3\n```',
+    '~~~中文API\n中文API（內容）3\n~~~',
+    '    中文API（內容）3',
+    '> ```text\n> 中文API（內容）3\n> ```',
+    '$$\n中文API（內容）3\n$$',
+    '<div>\n中文API（內容）3\n</div>',
+    '[參照API]: https://example.test "中文API（內容）3"',
+    '[ref]: /path\n"中文API（標題）3"',
+    '[ref]:\n/中文API（路徑）3\n"中文API（標題）3"',
+    '[ref]: /path "第一行\n中文API（標題）3"',
+    '[ref]: /path\n(中文API（標題）3)',
+    '[ref]: /path\n    "第一行\n中文API（標題）3"',
+    '> [參照]: /path\n> "第一行\n> 中文API（內容）3"'
+  ];
+  for (const block of protectedBlocks) {
+    assert.deepEqual(diagnose(block, options), [], block);
+    assert.equal(fixed(`${block}\n\n讀API`, options), `${block}\n\n讀 API`, block);
+  }
+  const unclosed = '---\nname: 中文API\n';
+  assert.equal(fixDocument(unclosed, options).refused, true);
+  assert.equal(fixed(unclosed, options), unclosed);
+});
+
+test('CLI MDX091 flag combines with normal fixes and respects rule selection', (t) => {
+  const file = tempFile(t, '#標題API\n\n說明（3）如下。\n');
+  const check = runCli(['--check', '--json', '--cjk-typography', file]);
+  assert.equal(check.status, 1);
+  assert.deepEqual(JSON.parse(check.stdout).files[0].problems.map((problem) => problem.rule),
+    ['MDX010', 'MDX091', 'MDX091']);
+  assert.equal(runCli(['--check', '--cjk-typography', '--rule', 'MDX003', file]).status, 0);
+  const write = runCli(['--write', '--cjk-typography', file]);
+  assert.equal(write.status, 0);
+  assert.equal(fs.readFileSync(file, 'utf8'), '# 標題 API\n\n說明 (3) 如下。\n');
+});
+
+test('MDX091 processes long lines of deeply nested parentheses', () => {
+  const depth = 12000;
+  const input = '甲' + '（'.repeat(depth) + '中文API' + '）'.repeat(depth) + '乙';
+  const expected = '甲 ' + '('.repeat(depth) + '中文 API' + ')'.repeat(depth) + ' 乙';
+  const options = { rules: ['MDX091'] };
+  assert.equal(fixed(input, options), expected);
+  assert.deepEqual(diagnose(expected, options), []);
 });

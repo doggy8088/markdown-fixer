@@ -1,6 +1,6 @@
 {
   "source": "edge/reference-labels.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -178,6 +178,53 @@
           "message": "Reference link label \"ǅ\" has no matching definition."
         }
       ],
+      "fix": {
+        "text": "# 參考連結正規化\n\n[A][Straße] 與 [B][STRASSE] 與 [C][ǅ] 與 [D][İstanbul]\n\n[E][  多個   空白  ] 與 [F][]\n\n[straße]: https://example.com/1\n[dž]: https://example.com/2\n[i̇stanbul]: https://example.com/3\n[多個 空白]: https://example.com/4\n[f]: <https://example.com/5>\n> [quoted]: https://example.com/6\n\n[G][quoted]\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX073",
+          "name": "reference-missing-definition",
+          "severity": "warning",
+          "fixable": false,
+          "line": 3,
+          "column": 15,
+          "message": "Reference link label \"STRASSE\" has no matching definition."
+        },
+        {
+          "rule": "MDX073",
+          "name": "reference-missing-definition",
+          "severity": "warning",
+          "fixable": false,
+          "line": 3,
+          "column": 30,
+          "message": "Reference link label \"ǅ\" has no matching definition."
+        }
+      ],
+      "fix": {
+        "text": "# 參考連結正規化\n\n[A][Straße] 與 [B][STRASSE] 與 [C][ǅ] 與 [D][İstanbul]\n\n[E][  多個   空白  ] 與 [F][]\n\n[straße]: https://example.com/1\n[dž]: https://example.com/2\n[i̇stanbul]: https://example.com/3\n[多個 空白]: https://example.com/4\n[f]: <https://example.com/5>\n> [quoted]: https://example.com/6\n\n[G][quoted]\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
       "fix": {
         "text": "# 參考連結正規化\n\n[A][Straße] 與 [B][STRASSE] 與 [C][ǅ] 與 [D][İstanbul]\n\n[E][  多個   空白  ] 與 [F][]\n\n[straße]: https://example.com/1\n[dž]: https://example.com/2\n[i̇stanbul]: https://example.com/3\n[多個 空白]: https://example.com/4\n[f]: <https://example.com/5>\n> [quoted]: https://example.com/6\n\n[G][quoted]\n",
         "changed": false,

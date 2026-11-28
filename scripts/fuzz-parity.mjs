@@ -162,6 +162,8 @@ export function makeGenerator(rand) {
     const atoms = [
       () => word(),
       () => word() + ' ' + word(),
+      () => pick(['中文API', '😀𠮷Rust', '123中文', '3  個', 'API（內容）3', 'A（B（C）D）E', '前（API)後']),
+      () => pick(['[文件]（url中文API）', '<code>中文API</code>', '`中文API（內容）3`']),
       () => pick(PUNCT),
       () => pick(ODD),
       () => `\`${word()}\``,

@@ -35,7 +35,9 @@ export const OPTION_SETS = [
   { name: 'line-length-80', options: { maxLineLength: 80 } },
   { name: 'keep-encoding', options: { ignoreRules: ['MDX001', 'MDX002'] } },
   { name: 'headings-only', options: { rules: ['MDX010', 'MDX011', 'MDX012', 'MDX013', 'MDX033'] } },
-  { name: 'quote-depth-3-ignore', options: { maxQuoteDepth: 3, onLimit: 'ignore' } }
+  { name: 'quote-depth-3-ignore', options: { maxQuoteDepth: 3, onLimit: 'ignore' } },
+  { name: 'cjk-typography', options: { cjkTypography: true } },
+  { name: 'cjk-typography-only', options: { rules: ['MDX091'] } }
 ];
 
 const BLOCKING_RULES = ['MDX081', 'MDX083', 'MDX053', 'MDX085', 'MDX086'];
@@ -55,6 +57,7 @@ export function canonicalOptions(options = {}) {
   const result = {};
   if (options.rules !== undefined) result.rules = [...options.rules];
   if (options.ignoreRules !== undefined) result.ignoreRules = [...options.ignoreRules];
+  if (options.cjkTypography !== undefined) result.cjkTypography = options.cjkTypography;
   if (options.maxLineLength !== undefined) result.maxLineLength = options.maxLineLength;
   if (options.maxQuoteDepth !== undefined) result.maxQuoteDepth = options.maxQuoteDepth;
   if (options.onLimit !== undefined) result.onLimit = options.onLimit;
@@ -156,7 +159,7 @@ function checkCoverage(goldens) {
   const triggered = new Set();
   const ruleIds = new Set(RULES.map((rule) => rule.id));
   const caseOf = (golden, name) => golden.cases.find((c) => c.name === name);
-  const optInCases = new Map([['MDX033', 'headings-only'], ['MDX090', 'line-length-80']]);
+  const optInCases = new Map([['MDX033', 'headings-only'], ['MDX090', 'line-length-80'], ['MDX091', 'cjk-typography-only']]);
 
   for (const golden of goldens) {
     for (const c of golden.cases) {

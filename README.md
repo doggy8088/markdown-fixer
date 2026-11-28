@@ -152,7 +152,7 @@ macOS 上可以搭配 Karabiner-Elements，按 `左 Option+Shift+V` 把剪貼簿
 | 文件 | 內容 |
 | --- | --- |
 | [docs/README.md](docs/README.md) | 文件索引 |
-| [docs/rules.md](docs/rules.md) | 49 條規則的完整說明與範例 |
+| [docs/rules.md](docs/rules.md) | 51 條規則的完整說明與範例 |
 | [docs/cli.md](docs/cli.md) | CLI 旗標、輸出格式、結束碼 |
 | [docs/library.md](docs/library.md) | Rust 函式庫 API |
 | [docs/ffi.md](docs/ffi.md) | C ABI |

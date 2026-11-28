@@ -103,6 +103,7 @@ pub(crate) fn diagnose(text: &str, options: &Options) -> Vec<Problem> {
         issues.extend(result.issues.iter().cloned());
     }
 
+    issues.extend(crate::typography::diagnose(&scan, &enabled));
     issues.extend(compute_trailing_whitespace(
         &scan.lines,
         &scan.info,

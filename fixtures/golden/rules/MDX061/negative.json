@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX061/negative.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -133,6 +133,44 @@
           "message": "A pipe inside code or a URL in a table cell still splits the cell. Escape it as \\| in code, or use %7C in a URL."
         }
       ],
+      "fix": {
+        "text": "# 表格\n\n| 運算子 | 說明 |\n| --- | --- |\n| `a \\| b` | 跳脫的管線 |\n| `x|y` | code span 裡的管線 |\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX063",
+          "name": "table-pipe-in-code",
+          "severity": "warning",
+          "fixable": false,
+          "line": 6,
+          "column": 3,
+          "message": "A pipe inside code or a URL in a table cell still splits the cell. Escape it as \\| in code, or use %7C in a URL."
+        }
+      ],
+      "fix": {
+        "text": "# 表格\n\n| 運算子 | 說明 |\n| --- | --- |\n| `a \\| b` | 跳脫的管線 |\n| `x|y` | code span 裡的管線 |\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
       "fix": {
         "text": "# 表格\n\n| 運算子 | 說明 |\n| --- | --- |\n| `a \\| b` | 跳脫的管線 |\n| `x|y` | code span 裡的管線 |\n",
         "changed": false,

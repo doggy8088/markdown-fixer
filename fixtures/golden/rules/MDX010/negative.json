@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX010/negative.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -81,6 +81,34 @@
       "options": {
         "maxQuoteDepth": 3,
         "onLimit": "ignore"
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 標題\n\n使用 C# 與 F# 開發。\n\n\\#不是標題，因為跳脫了。\n\n####### 七個井號不是標題\n\n```c\n#include <stdio.h>\n```\n\n    #indented code\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# 標題\n\n使用 C# 與 F# 開發。\n\n\\#不是標題，因為跳脫了。\n\n####### 七個井號不是標題\n\n```c\n#include <stdio.h>\n```\n\n    #indented code\n",
+        "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
       },
       "diagnose": [],
       "fix": {

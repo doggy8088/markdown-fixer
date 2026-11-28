@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 
 const RULES = [
   // Encoding and whitespace
@@ -74,7 +74,8 @@ const RULES = [
   { id: 'MDX084', name: 'fullwidth-markdown-syntax', category: 'structure', severity: 'warning', fixable: false, summary: 'Use ASCII punctuation for Markdown syntax.' },
   { id: 'MDX085', name: 'math-unclosed', category: 'structure', severity: 'error', fixable: false, summary: 'Close every $$ math block.' },
   { id: 'MDX086', name: 'resource-limit', category: 'structure', severity: 'error', fixable: false, summary: 'Keep blockquote nesting within the configured depth limit (maxQuoteDepth).' },
-  { id: 'MDX090', name: 'line-length', category: 'style', severity: 'info', fixable: false, summary: 'Keep prose lines within the configured limit.' }
+  { id: 'MDX090', name: 'line-length', category: 'style', severity: 'info', fixable: false, summary: 'Keep prose lines within the configured limit.' },
+  { id: 'MDX091', name: 'cjk-typography', category: 'style', severity: 'warning', fixable: true, summary: 'Normalize CJK spacing and paired parentheses in prose.' }
 ];
 
 const RULE_BY_ID = new Map(RULES.map((rule) => [rule.id, rule]));
@@ -137,6 +138,7 @@ function createEnabled(options = {}) {
   const isEnabled = function (ruleId) {
     if (include && !include.has(ruleId)) return false;
     if (ignore && ignore.has(ruleId)) return false;
+    if (ruleId === 'MDX091' && !include && options.cjkTypography !== true) return false;
     if (ruleId === 'MDX033' && !include && options.headingListBlankLines !== true) return false;
     if (ruleId === 'MDX090' && !(options.maxLineLength > 0)) return false;
     return true;
@@ -1673,18 +1675,18 @@ function startsInlineBlockBoundary(line) {
   return isAtxHeading(line) || isListLine(line) || isThematicBreak(line) || /^ {0,3}\|/.test(line);
 }
 
-function forEachEmphasisParagraph(lines, info, callback) {
+function forEachEmphasisParagraph(lines, info, callback, startsBoundary = startsInlineBlockBoundary, isProse = isEmphasisProseLine) {
   let i = 0;
   while (i < lines.length) {
-    if (!isEmphasisProseLine(lines[i], info[i])) {
+    if (!isProse(lines[i], info[i])) {
       i++;
       continue;
     }
     let end = i;
     while (
       end + 1 < lines.length &&
-      isEmphasisProseLine(lines[end + 1], info[end + 1]) &&
-      !startsInlineBlockBoundary(lines[end + 1])
+      isProse(lines[end + 1], info[end + 1]) &&
+      !startsBoundary(lines[end + 1], lines[end])
     ) {
       end++;
     }
@@ -2321,6 +2323,255 @@ function pushAll(target, items) {
   for (const item of items) target.push(item);
 }
 
+// MDX091 works on UTF-16 offsets, with a fixed Han repertoire so that different
+// Unicode versions in Node and Rust do not change the diagnosis.
+const TYPOGRAPHY_HAN = /[\u3007\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFA6D\uFA70-\uFAD9\u{20000}-\u{2A6DF}\u{2A700}-\u{2B81D}\u{2B820}-\u{2CEAD}\u{2CEB0}-\u{2EBE0}\u{2EBF0}-\u{2EE5D}\u{2F800}-\u{2FA1D}\u{30000}-\u{3134A}\u{31350}-\u{33479}]/u;
+const TYPOGRAPHY_MESSAGE = 'Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose.';
+
+function typographyOpen(ch) {
+  return ch === '(' || ch === '（';
+}
+
+function typographyClose(ch) {
+  return ch === ')' || ch === '）';
+}
+
+function typographyKind(ch) {
+  if (/[A-Za-z0-9]/.test(ch)) return 1;
+  return TYPOGRAPHY_HAN.test(ch) ? 2 : 0;
+}
+
+function typographyRoundEnds(text, mask) {
+  const opens = [];
+  const ends = new Map();
+  for (let i = 0; i < text.length; i++) {
+    if (mask?.[i]) continue;
+    if (typographyOpen(text[i])) opens.push(i);
+    else if (typographyClose(text[i]) && opens.length > 0) ends.set(opens.pop(), i + 1);
+  }
+  return ends;
+}
+
+// Single-dollar math, like a code span, can extend through a soft line break.
+function maskTypographyMath(text, mask) {
+  const space = /[\t\n\f\r ]/;
+  let open = -1;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== '$' || mask[i]) continue;
+    const before = text[i - 1];
+    const after = text[i + 1];
+    if (before === '$' || after === '$') {
+      open = -1;
+    } else if (open !== -1 && before !== undefined && !space.test(before)) {
+      mask.fill(true, open, i + 1);
+      open = -1;
+    } else {
+      open = after !== undefined && !space.test(after) ? i : -1;
+    }
+  }
+}
+
+// Build the mask on the whole inline block for cross-line code spans and
+// destinations. A bracketed label can also be a shortcut reference. Treat it
+// as protected without guessing whether its definition exists.
+function typographyMask(text) {
+  const mask = buildMask(text, { maskReferenceLabels: false });
+  const mark = (start, end) => mask.fill(true, start, end);
+  const html = /<!--[\s\S]*?-->|<(\/?)([A-Za-z][A-Za-z0-9-]*)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/g;
+  const rawNames = new Set(['code', 'kbd', 'samp', 'pre', 'script', 'style', 'textarea']);
+  const rawOpens = new Map();
+  for (const match of text.matchAll(html)) {
+    const end = match.index + match[0].length;
+    mark(match.index, end);
+    const name = match[2]?.toLowerCase();
+    if (!rawNames.has(name)) continue;
+    const opens = rawOpens.get(name) || [];
+    if (match[1] === '/') {
+      const open = opens.pop();
+      if (open !== undefined) mark(open, end);
+    } else if (!match[0].endsWith('/>')) {
+      opens.push(match.index);
+      rawOpens.set(name, opens);
+    }
+  }
+
+  maskTypographyMath(text, mask);
+
+  const square = [];
+  const ends = new Map();
+  const destinations = [];
+  const extend = (start, end) => ends.set(start, Math.max(ends.get(start) || 0, end));
+  for (let i = 0; i < text.length; i++) {
+    if (mask[i]) continue;
+    const ch = text[i];
+    if (ch === '[' || ch === '［') {
+      square.push(i);
+    } else if (ch === ']' || ch === '］') {
+      const start = square.pop();
+      if (start !== undefined) extend(start, i + 1);
+      if (!mask[i + 1] && typographyOpen(text[i + 1])) destinations.push(i + 1);
+    }
+  }
+  if (destinations.length > 0) {
+    const roundEnds = typographyRoundEnds(text, mask);
+    let rawRoundEnds;
+    for (const start of destinations) {
+      let end = roundEnds.get(start);
+      // A bare URL can include the closing punctuation of ]（URL） in its
+      // mask. Protect the destination without suppressing the later prose.
+      if (end === undefined && text[start] === '（') {
+        rawRoundEnds ??= typographyRoundEnds(text);
+        end = rawRoundEnds.get(start);
+      }
+      extend(start, end ?? text.length);
+    }
+  }
+  let end = 0;
+  for (let i = 0; i < text.length; i++) {
+    end = Math.max(end, ends.get(i) || 0);
+    if (i < end) mask[i] = true;
+  }
+  return mask;
+}
+
+function typographyEdits(line, mask) {
+  const edits = [];
+  const space = (start, end = start) => edits.push({ start, end, replacement: ' ' });
+  const opens = [];
+  let previous = 0;
+  let previousEnd = 0;
+  for (let i = 0; i < line.length;) {
+    const point = line.codePointAt(i);
+    const width = point > 0xFFFF ? 2 : 1;
+    const end = i + width;
+    if (mask[i] || (width === 2 && mask[i + 1])) {
+      previous = 0;
+      i = end;
+      continue;
+    }
+    const ch = line.slice(i, end);
+    const kind = typographyKind(ch);
+    if (kind !== 0) {
+      if (previous !== 0 && previous !== kind && i - previousEnd !== 1) {
+        space(previousEnd, i);
+      }
+      previous = kind;
+      previousEnd = end;
+    } else if (ch !== ' ') {
+      if (typographyOpen(ch)) {
+        opens.push({ at: i, spaceBefore: previous !== 0 && previousEnd === i });
+      } else if (typographyClose(ch) && opens.length > 0) {
+        const open = opens.pop();
+        if (open.spaceBefore) space(open.at);
+        if (line[open.at] === '（') edits.push({ start: open.at, end: open.at + 1, replacement: '(' });
+        if (ch === '）') edits.push({ start: i, end, replacement: ')' });
+        const next = line.codePointAt(end);
+        if (next !== undefined && !mask[end] && (next <= 0xFFFF || !mask[end + 1]) &&
+            typographyKind(String.fromCodePoint(next)) !== 0) {
+          space(end);
+        }
+      }
+      previous = 0;
+    }
+    i = end;
+  }
+  return edits.sort((a, b) => a.start - b.start || a.end - b.end);
+}
+
+// Reference destinations and titles can continue on subsequent lines.
+// Reserve plausible continuations before looking for inline prose.
+function typographyReferenceLines(scan) {
+  const reserved = new Set();
+  let pending = '';
+  let depth = 0;
+  const titleStart = /^["'(]/;
+  const titleEnd = function (text, close, from) {
+    for (let i = from; i < text.length; i++) {
+      if (text[i] === '\\') i++;
+      else if (text[i] === close) return true;
+    }
+    return false;
+  };
+  const readTitle = function (title) {
+    const close = title[0] === '(' ? ')' : title[0];
+    return titleEnd(title, close, 1) ? '' : close;
+  };
+  const afterDestination = function (text) {
+    const title = /^(?:<[^>]*>|[^ \t]+)[ \t]+(["'(].*)$/.exec(text)?.[1];
+    return title ? readTitle(title) : 'title';
+  };
+  for (let i = 0; i < scan.lines.length; i++) {
+    const line = scan.lines[i];
+    const info = scan.info[i];
+    const quote = scanQuoteMarkers(line);
+    const body = line.slice(quote.end).replace(/^[ \t]+/, '');
+    const indentedContinuation = info.indentedCode && pending !== '' && quote.depth === depth;
+    if (body === '' || (isProtectedLine(info) && !info.definition && !indentedContinuation) || info.fence) {
+      pending = '';
+      continue;
+    }
+    if (quote.depth !== depth) pending = '';
+    if (pending.length === 1) {
+      reserved.add(i);
+      if (titleEnd(body, pending, 0)) pending = '';
+      continue;
+    }
+    const definition = /^(?:(?:[-+*]|\d{1,9}[.)])[ \t]+)?\[(?:\\.|[^\]\\])+\]:[ \t]*(.*)$/.exec(body);
+    if (definition) {
+      reserved.add(i);
+      depth = quote.depth;
+      pending = definition[1] === '' ? 'destination' : afterDestination(definition[1]);
+    } else if (pending === 'destination') {
+      reserved.add(i);
+      pending = afterDestination(body);
+    } else if (pending === 'title') {
+      pending = '';
+      if (titleStart.test(body)) {
+        reserved.add(i);
+        pending = readTitle(body);
+      }
+    }
+  }
+  return reserved;
+}
+
+function forEachTypographyLine(scan, callback) {
+  const referenceLines = typographyReferenceLines(scan);
+  // A list-like line or a leading pipe may still be inside multiline code.
+  const startsBoundary = (next, previous) => isAtxHeading(next) || isAtxHeading(previous) || isThematicBreak(next);
+  const isProse = (line, info) => isEmphasisProseLine(line, info) || info.definition;
+  forEachEmphasisParagraph(scan.lines, scan.info, (from, to) => {
+    const text = scan.lines.slice(from, to + 1).join('\n');
+    const mask = typographyMask(text);
+    let offset = 0;
+    for (let i = from; i <= to; i++) {
+      const line = scan.lines[i];
+      const end = offset + line.length;
+      if (!referenceLines.has(i)) {
+        const edits = typographyEdits(line, mask.slice(offset, end));
+        if (edits.length > 0) callback(i, edits);
+      }
+      offset = end + 1;
+    }
+  }, startsBoundary, isProse);
+}
+
+function applyTypography(text, isEnabled) {
+  if (!isEnabled('MDX091')) return text;
+  const scan = scanDocument(text, isEnabled.limits);
+  forEachTypographyLine(scan, (i, edits) => {
+    const original = scan.lines[i];
+    let line = '';
+    let cursor = 0;
+    for (const { start, end, replacement } of edits) {
+      line += original.slice(cursor, start) + replacement;
+      cursor = end;
+    }
+    scan.lines[i] = line + original.slice(cursor);
+  });
+  return scan.lines.join('\n');
+}
+
 function diagnose(text, options = {}) {
   const isEnabled = createEnabled(options);
   const raw = text;
@@ -2343,6 +2594,12 @@ function diagnose(text, options = {}) {
   const lineResults = scan.lines.map((line, i) => transformLine(line, scan.info[i], i + 1, isEnabled));
   for (const result of lineResults) {
     pushAll(issues, result.issues);
+  }
+
+  if (isEnabled('MDX091')) {
+    forEachTypographyLine(scan, (i, edits) => {
+      issues.push(makeProblem('MDX091', i + 1, edits[0].start + 1, TYPOGRAPHY_MESSAGE));
+    });
   }
 
   pushAll(issues, computeTrailingWhitespace(scan.lines, scan.info, isEnabled));
@@ -2481,6 +2738,7 @@ function fixDocument(text, options = {}) {
   if (!hadFrontmatter && isEnabled('MDX006') && startsFrontmatterAfterLeadingBlanks(working)) {
     return { text, changed: false, refused: true, reason: FRONTMATTER_TRAP };
   }
+  working = applyTypography(working, isEnabled);
   if (working === normalizedOriginal && !encodingChanged) {
     return { text, changed: false, refused: false, reason: '' };
   }
@@ -2593,6 +2851,7 @@ function printHelp() {
     '  --rule <ids>        Only enable these rules (comma-separated, repeatable).',
     '  --ignore-rule <ids> Disable these rules (comma-separated, repeatable).',
     '  --heading-list-blank-lines Enable MDX033 for adjacent headings and lists.',
+    '  --cjk-typography      Enable MDX091 for CJK spacing and parentheses.',
     '  --max-line-length N Enable MDX090 with a line-length limit.',
     '  --max-quote-depth N Limit blockquote nesting depth (default 32, 0 = no limit).',
     '  --on-limit <mode>   When a limit is exceeded: error (MDX086, default) or ignore.',
@@ -2638,6 +2897,7 @@ function parseArgs(argv) {
     rules: null,
     ignoreRules: null,
     headingListBlankLines: false,
+    cjkTypography: false,
     maxLineLength: 0,
     maxQuoteDepth: DEFAULT_MAX_QUOTE_DEPTH,
     onLimit: 'error',
@@ -2683,6 +2943,7 @@ function parseArgs(argv) {
     else if (arg === '--ignore-rule') addRules(argv[++i], 'ignoreRules');
     else if (arg.startsWith('--ignore-rule=')) addRules(arg.slice('--ignore-rule='.length), 'ignoreRules');
     else if (arg === '--heading-list-blank-lines') options.headingListBlankLines = true;
+    else if (arg === '--cjk-typography') options.cjkTypography = true;
     else if (arg === '--max-line-length') {
       const value = Number(argv[++i]);
       if (!Number.isInteger(value) || value <= 0) throw new Error('--max-line-length requires a positive integer.');

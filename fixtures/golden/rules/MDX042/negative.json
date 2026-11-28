@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX042/negative.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -86,6 +86,72 @@
       "fix": {
         "text": "# 正確的寫法\n\n**審查執行**：2026-11-04\n\n**Note:**text 在 ASCII 下可以配對。\n\n標籤：**內容**\n\n**狀態：待修正**（2026-…）\n\n`**審查執行：**2026` 在程式碼裡。\n\n打錯字（gpt-5.x、claude-*、gemini-2.5-flash）。\n",
         "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 9,
+          "column": 11,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 13,
+          "column": 4,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        }
+      ],
+      "fix": {
+        "text": "# 正確的寫法\n\n**審查執行**：2026-11-04\n\n**Note:**text 在 ASCII 下可以配對。\n\n標籤：**內容**\n\n**狀態：待修正**(2026-…)\n\n`**審查執行：**2026` 在程式碼裡。\n\n打錯字 (gpt-5.x、claude-*、gemini-2.5-flash)。\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 9,
+          "column": 11,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        },
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 13,
+          "column": 4,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        }
+      ],
+      "fix": {
+        "text": "# 正確的寫法\n\n**審查執行**：2026-11-04\n\n**Note:**text 在 ASCII 下可以配對。\n\n標籤：**內容**\n\n**狀態：待修正**(2026-…)\n\n`**審查執行：**2026` 在程式碼裡。\n\n打錯字 (gpt-5.x、claude-*、gemini-2.5-flash)。\n",
+        "changed": true,
         "refused": false,
         "reason": ""
       }

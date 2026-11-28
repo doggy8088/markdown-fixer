@@ -1,0 +1,28 @@
+{
+  "name": "cjk-typography-excluded",
+  "args": [
+    "--check",
+    "--cjk-typography",
+    "--rule=MDX003",
+    "typography.md"
+  ],
+  "cwd": "",
+  "nonRoot": false,
+  "setup": [
+    {
+      "path": "typography.md",
+      "text": "寫Rust（API）如下。\n"
+    }
+  ],
+  "expected": {
+    "status": 0,
+    "stdout": "typography.md\n  No problems.\n\nNo Markdown issues found in 1 file(s).\n",
+    "stderr": "",
+    "files": [
+      {
+        "path": "typography.md",
+        "text": "寫Rust（API）如下。\n"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "cjk-typography-only",
+  "args": [
+    "--write",
+    "--rule=MDX091",
+    "typography.md"
+  ],
+  "cwd": "",
+  "nonRoot": false,
+  "setup": [
+    {
+      "path": "typography.md",
+      "text": "#標題Rust\n\n寫Rust（API）如下。\n"
+    }
+  ],
+  "expected": {
+    "status": 0,
+    "stdout": "typography.md\n  No problems.\n  Fixed 2 issue(s).\n\nFixed 2 issue(s) in 1 file(s).\nNo remaining Markdown issues.\n",
+    "stderr": "",
+    "files": [
+      {
+        "path": "typography.md",
+        "text": "#標題 Rust\n\n寫 Rust (API) 如下。\n"
+      }
+    ]
+  }
+}

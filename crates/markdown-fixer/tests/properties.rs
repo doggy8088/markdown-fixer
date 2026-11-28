@@ -34,7 +34,7 @@ fn ignore(ids: &[&str]) -> Options {
     }
 }
 
-/// 與 scripts/gen-golden.mjs 的 OPTION_SETS 相同的六組選項。
+/// 與 scripts/gen-golden.mjs 的 OPTION_SETS 相同的八組選項。
 fn option_sets() -> Vec<Options> {
     vec![
         parity(),
@@ -58,11 +58,26 @@ fn option_sets() -> Vec<Options> {
             on_limit: LimitPolicy::Ignore,
             ..parity()
         },
+        Options {
+            cjk_typography: true,
+            ..parity()
+        },
+        Options {
+            rules: Some(vec!["MDX091".into()]),
+            ..parity()
+        },
     ]
 }
 
 /// 組成隨機文件的片段：Markdown 語法、保護區域、CJK、astral 字元與不可見字元。
 const ATOMS: &[&str] = &[
+    "中文API",
+    "😀𠮷Rust",
+    "3  個",
+    "A（B（C）D）E",
+    "前（API)後",
+    "[文件]（url中文API）",
+    "<code>中文API</code>",
     "#",
     "## ",
     "###",

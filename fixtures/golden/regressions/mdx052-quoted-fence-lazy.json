@@ -1,6 +1,6 @@
 {
   "source": "regressions/mdx052-quoted-fence-lazy.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -181,6 +181,53 @@
       "fix": {
         "text": "# T\n\n> para\nlazy\n>\n> ```js\n> x\n> ```\n>\nafter\n",
         "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX052",
+          "name": "fence-blank-lines",
+          "severity": "warning",
+          "fixable": true,
+          "line": 5,
+          "column": 1,
+          "message": "Fenced code block starts directly after another block. Add a blank line before it."
+        },
+        {
+          "rule": "MDX052",
+          "name": "fence-blank-lines",
+          "severity": "warning",
+          "fixable": true,
+          "line": 7,
+          "column": 1,
+          "message": "Fenced code block ends directly before another block. Add a blank line after it."
+        }
+      ],
+      "fix": {
+        "text": "# T\n\n> para\nlazy\n>\n> ```js\n> x\n> ```\n>\nafter\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# T\n\n> para\nlazy\n> ```js\n> x\n> ```\nafter\n",
+        "changed": false,
         "refused": false,
         "reason": ""
       }

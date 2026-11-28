@@ -1,6 +1,6 @@
 {
   "source": "edge/blocking-quote-depth.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -164,6 +164,53 @@
         "changed": false,
         "refused": false,
         "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX086",
+          "name": "resource-limit",
+          "severity": "error",
+          "fixable": false,
+          "line": 3,
+          "column": 1,
+          "message": "Blockquote nesting depth 40 exceeds the limit of 32. Reduce the nesting, raise --max-quote-depth (0 = no limit), or use --on-limit ignore to leave such lines untouched."
+        },
+        {
+          "rule": "MDX086",
+          "name": "resource-limit",
+          "severity": "error",
+          "fixable": false,
+          "line": 5,
+          "column": 1,
+          "message": "Blockquote nesting depth 34 exceeds the limit of 32. Reduce the nesting, raise --max-quote-depth (0 = no limit), or use --on-limit ignore to leave such lines untouched."
+        }
+      ],
+      "fix": {
+        "text": "# T\n\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> q\n\n> > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > [a]: https://example.com\n\n文字  \n",
+        "changed": false,
+        "refused": true,
+        "reason": "Blockquote nesting depth 40 exceeds the limit of 32. Reduce the nesting, raise --max-quote-depth (0 = no limit), or use --on-limit ignore to leave such lines untouched."
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [],
+      "fix": {
+        "text": "# T\n\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> q\n\n> > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > > [a]: https://example.com\n\n文字  \n",
+        "changed": false,
+        "refused": true,
+        "reason": "Blockquote nesting depth 40 exceeds the limit of 32. Reduce the nesting, raise --max-quote-depth (0 = no limit), or use --on-limit ignore to leave such lines untouched."
       }
     }
   ]

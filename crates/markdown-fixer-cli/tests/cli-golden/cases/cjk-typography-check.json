@@ -1,0 +1,28 @@
+{
+  "name": "cjk-typography-check",
+  "args": [
+    "--check",
+    "--json",
+    "--cjk-typography",
+    "typography.md"
+  ],
+  "cwd": "",
+  "nonRoot": false,
+  "setup": [
+    {
+      "path": "typography.md",
+      "text": "😀𠮷Rust完成3件\n\n讀API\n"
+    }
+  ],
+  "expected": {
+    "status": 1,
+    "stdout": "{\n  \"tool\": \"markdown-fixer\",\n  \"version\": \"<VERSION>\",\n  \"mode\": \"check\",\n  \"files\": [\n    {\n      \"path\": \"typography.md\",\n      \"changed\": false,\n      \"wouldChange\": true,\n      \"refused\": false,\n      \"fixed\": 0,\n      \"wouldFix\": 2,\n      \"problems\": [\n        {\n          \"rule\": \"MDX091\",\n          \"name\": \"cjk-typography\",\n          \"severity\": \"warning\",\n          \"fixable\": true,\n          \"line\": 1,\n          \"column\": 5,\n          \"message\": \"Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose.\"\n        },\n        {\n          \"rule\": \"MDX091\",\n          \"name\": \"cjk-typography\",\n          \"severity\": \"warning\",\n          \"fixable\": true,\n          \"line\": 3,\n          \"column\": 2,\n          \"message\": \"Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose.\"\n        }\n      ]\n    }\n  ],\n  \"summary\": {\n    \"files\": 1,\n    \"changed\": 0,\n    \"wouldChange\": 1,\n    \"fixed\": 0,\n    \"refused\": 0,\n    \"problems\": {\n      \"total\": 2,\n      \"errors\": 0,\n      \"warnings\": 2,\n      \"info\": 0,\n      \"fixable\": 2\n    }\n  }\n}\n",
+    "stderr": "",
+    "files": [
+      {
+        "path": "typography.md",
+        "text": "😀𠮷Rust完成3件\n\n讀API\n"
+      }
+    ]
+  }
+}

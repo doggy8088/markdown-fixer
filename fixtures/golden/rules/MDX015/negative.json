@@ -1,6 +1,6 @@
 {
   "source": "rules/MDX015/negative.md",
-  "referenceVersion": "1.4.0",
+  "referenceVersion": "1.5.0",
   "cases": [
     {
       "name": "default",
@@ -86,6 +86,54 @@
       "fix": {
         "text": "# 指南\n\n## 第一章\n\n### 第一節\n\n#### 細節\n\n## 第二章（往回跳不算）\n\n```md\n##### 程式碼裡的標題\n```\n",
         "changed": false,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography",
+      "options": {
+        "cjkTypography": true
+      },
+      "diagnose": [
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 9,
+          "column": 7,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        }
+      ],
+      "fix": {
+        "text": "# 指南\n\n## 第一章\n\n### 第一節\n\n#### 細節\n\n## 第二章 (往回跳不算)\n\n```md\n##### 程式碼裡的標題\n```\n",
+        "changed": true,
+        "refused": false,
+        "reason": ""
+      }
+    },
+    {
+      "name": "cjk-typography-only",
+      "options": {
+        "rules": [
+          "MDX091"
+        ]
+      },
+      "diagnose": [
+        {
+          "rule": "MDX091",
+          "name": "cjk-typography",
+          "severity": "warning",
+          "fixable": true,
+          "line": 9,
+          "column": 7,
+          "message": "Normalize spacing between Han and ASCII letters or digits, and use spaced ASCII parentheses in prose."
+        }
+      ],
+      "fix": {
+        "text": "# 指南\n\n## 第一章\n\n### 第一節\n\n#### 細節\n\n## 第二章 (往回跳不算)\n\n```md\n##### 程式碼裡的標題\n```\n",
+        "changed": true,
         "refused": false,
         "reason": ""
       }
