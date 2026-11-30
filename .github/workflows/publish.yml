@@ -6,7 +6,7 @@ name: Publish to crates.io
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "!v*-npm"]
   workflow_dispatch:
 
 permissions:

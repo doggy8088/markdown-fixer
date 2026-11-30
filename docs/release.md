@@ -79,10 +79,10 @@ crates.io 只能替已經存在的 crate 設定 trusted publisher，而且每個
 
 ## 後續
 
-shell／PowerShell installer 與 Homebrew tap列為後續工作（PRD〈9〉），做法參考 `mhtml` 與 `dedent-paste`。目前的 workflow 沿用 `mhtml` 的手寫 matrix，沒有使用 cargo-dist；之後若改用 cargo-dist，要確認它能同時打包 FFI 函式庫與標頭檔。
+shell／PowerShell installer 與 Homebrew tap 列為後續工作（PRD〈9〉），做法參考 `mhtml` 與 `dedent-paste`。目前的 workflow 沿用 `mhtml` 的手寫 matrix，沒有使用 cargo-dist；之後若改用 cargo-dist，要確認它能同時打包 FFI 函式庫與標頭檔。
 
 ## npm 發佈
 
-建立 tag 前，將根目錄 `package.json` 的版本與 workspace 版本同步。Release workflow 成功後，`npm-publish.yml` 會在同一個 commit 檢查 npm 包裝與八個平台的下載檔，再透過 GitHub OIDC 發佈。也可以在 main 手動執行，發佈目前版本。
+建立 tag 前，將根目錄 `package.json` 的版本與 workspace 版本同步。推送 `vX.Y.Z` 時，`npm-publish.yml` 會等待八個平台的 GitHub Release 下載檔就緒，再透過 GitHub OIDC 發佈。如果該版本已經有原生執行檔，可以推送 `vX.Y.Z-npm` 單獨發佈 npm 包裝。手動重跑時也要選取對應的標籤。
 
 npm 的 Trusted Publisher 設定使用儲存庫 `doggy8088/markdown-fixer`、workflow `npm-publish.yml`、environment `release`，並允許 `npm publish`。首次設定後須在兩天內透過該 workflow 成功發佈，以完成綁定。
