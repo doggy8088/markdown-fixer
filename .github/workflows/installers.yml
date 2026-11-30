@@ -31,7 +31,7 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck -s sh site/install.sh
 
   install-sh:
@@ -43,7 +43,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install with sh
         run: sh site/install.sh --dir "$RUNNER_TEMP/bin"
       - name: Run the installed binary
@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     container: alpine:3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh site/install.sh
       - run: ~/.local/bin/markdown-fixer --version
 
@@ -79,7 +79,7 @@ jobs:
       run:
         shell: ${{ matrix.shell }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # 照使用者實際的用法跑 `irm | iex`。本機伺服器刻意以 application/octet-stream、
       # 不帶 charset 送出，模擬 GitHub Pages 送 .ps1 的方式。
       - name: Serve install.ps1 over HTTP

@@ -25,7 +25,7 @@ jobs:
       contents: read
       id-token: write # 以 OIDC 向 crates.io 換取短期 token
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
 
