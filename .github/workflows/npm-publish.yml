@@ -30,6 +30,8 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           cargo_version=$(sed -nE 's/^version = "(.*)"/\1/p' Cargo.toml)
-          test "$version" = "$cargo_version"
+          native_version=$(node -p "require('./npm/postinstall.cjs').nativeVersion")
+          test "$native_version" = "$cargo_version"
+          if [[ "$GITHUB_REF_NAME" != *-npm ]]; then test "$version" = "$native_version"; fi
           test "${GITHUB_REF_NAME%-npm}" = "v$version"
           npm publish --access public --provenance

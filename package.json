@@ -1,6 +1,6 @@
 {
   "name": "markdown-fixer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "檢查與自動修正 Markdown 語法的 Rust 命令列工具",
   "bin": {
     "markdown-fixer": "npm/cli.cjs"
@@ -29,5 +29,6 @@
   "license": "MIT",
   "engines": {
     "node": ">=18"
-  }
+  },
+  "nativeVersion": "0.2.0"
 }

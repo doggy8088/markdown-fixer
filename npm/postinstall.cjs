@@ -6,7 +6,9 @@ const { spawnSync } = require('node:child_process');
 const { chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 
-const { name: BINARY_NAME, version: VERSION } = require('../package.json');
+const manifest = require('../package.json');
+const BINARY_NAME = manifest.name;
+const VERSION = manifest.nativeVersion ?? manifest.version;
 const BIN_DIR = join(__dirname, `${BINARY_NAME}-bin`);
 const BIN_NAME = process.platform === 'win32' ? `${BINARY_NAME}.exe` : BINARY_NAME;
 
@@ -92,6 +94,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  nativeVersion: VERSION,
   binaryPath: join(BIN_DIR, BIN_NAME),
   install,
   TARGETS,

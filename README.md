@@ -26,7 +26,7 @@
 
 ### 透過 npm 安裝
 
-需要 Node.js 18 以上版本。安裝時會從對應版本的 GitHub Release 下載 CLI 並驗證 SHA-256。若套件管理器略過安裝腳本，則在首次執行時下載。
+需要 Node.js 18 以上版本。安裝時會從套件指定的 GitHub Release 下載 CLI 並驗證 SHA-256。若套件管理器略過安裝腳本，則在首次執行時下載。
 
 ```sh
 npm install -g markdown-fixer

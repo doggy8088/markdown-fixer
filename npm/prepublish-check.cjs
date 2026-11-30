@@ -3,15 +3,11 @@
 
 const { request } = require('node:https');
 const { URL } = require('node:url');
-const { artifactName, releaseBaseUrl, TARGETS } = require('./postinstall.cjs');
+const { artifactName, releaseBaseUrl, nativeVersion, TARGETS } = require('./postinstall.cjs');
 
 const MAX_REDIRECTS = 5;
 
-function packageVersion() {
-  return require('../package.json').version;
-}
-
-function expectedReleaseUrls(version = packageVersion()) {
+function expectedReleaseUrls(version = nativeVersion) {
   const base = releaseBaseUrl(version);
   return Object.values(TARGETS).flatMap((target) => {
     const archive = artifactName(target, version);
@@ -63,7 +59,7 @@ function formatFailure(result) {
 }
 
 async function verifyReleaseAssets({
-  version = packageVersion(),
+  version = nativeVersion,
   check = checkUrl,
   retries = retryCountFromEnv(),
   retryDelayMs = retryDelayMsFromEnv(),
@@ -93,7 +89,7 @@ async function verifyReleaseAssets({
 }
 
 async function main() {
-  const version = packageVersion();
+  const version = nativeVersion;
   const urls = await verifyReleaseAssets({ version });
   console.log(`Verified ${urls.length} release assets for v${version}.`);
 }
