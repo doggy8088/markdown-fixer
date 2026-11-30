@@ -10,6 +10,7 @@
 | [cli.md](cli.md) | CLI 旗標、輸出格式、JSON 結構、結束碼、`--stdin` 與 `--detect` |
 | [clipboard.md](clipboard.md) | Karabiner-Elements 剪貼簿熱鍵，以及 Linux、Windows 的對應做法 |
 | [dedent-paste.md](dedent-paste.md) | dedent-paste 怎麼在貼上前正規化 Markdown |
+| [prompts/cjk-typography.md](prompts/cjk-typography.md) | 貼給一般 AI 的提示詞：只做漢字與英數之間的空格、成對全形括號轉半形 |
 
 ## 整合開發者
 
