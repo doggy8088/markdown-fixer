@@ -7,7 +7,7 @@ const { chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, wri
 const { join } = require('node:path');
 
 const manifest = require('../package.json');
-const BINARY_NAME = manifest.name;
+const BINARY_NAME = 'markdown-fixer';
 const VERSION = manifest.nativeVersion ?? manifest.version;
 const BIN_DIR = join(__dirname, `${BINARY_NAME}-bin`);
 const BIN_NAME = process.platform === 'win32' ? `${BINARY_NAME}.exe` : BINARY_NAME;

@@ -85,4 +85,4 @@ shell／PowerShell installer 與 Homebrew tap 列為後續工作（PRD〈9〉）
 
 建立 tag 前，將根目錄 `package.json` 的版本與 workspace 版本同步。推送 `vX.Y.Z` 時，`npm-publish.yml` 會等待八個平台的 GitHub Release 下載檔就緒，再透過 GitHub OIDC 發佈。單獨更新 npm 包裝時，將 `package.json` 的 `nativeVersion` 指向已發佈的 workspace 版本，並以 npm 新版號推送 `vX.Y.Z-npm`。同步發佈 Rust 與 npm 新版時，移除 `nativeVersion` 或將它同步升版。手動重跑時也要選取對應的標籤。
 
-npm 的 Trusted Publisher 設定使用儲存庫 `doggy8088/markdown-fixer`、workflow `npm-publish.yml`、environment `release`，並允許 `npm publish`。首次設定後須在兩天內透過該 workflow 成功發佈，以完成綁定。
+npm 套件 `@willh/markdown-fixer` 的 Trusted Publisher 設定使用儲存庫 `doggy8088/markdown-fixer`、workflow `npm-publish.yml`、environment `release`，並允許 `npm publish`。首次設定後須在兩天內透過該 workflow 成功發佈，以完成綁定。
