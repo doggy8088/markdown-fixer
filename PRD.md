@@ -395,7 +395,7 @@ void mdfix_string_free(char *s);
 
 - crates.io：`markdown-fixer`（函式庫）與 `markdown-fixer-cli`（執行檔）。名稱在發佈前再確認可用。
 - GitHub Releases：以 cargo-dist 或與 `mhtml` 相同的 release workflow 產出各平台執行檔、shell／PowerShell installer 與 checksum。
-- Homebrew tap 與 npm 包裝（下載原生執行檔）列為後續工作，參考 `mhtml` 與 `dedent-paste` 的做法。
+- npm 包裝下載並驗證原生執行檔。Homebrew tap 列為後續工作，參考 `mhtml` 與 `dedent-paste` 的做法。
 - 版本號採 SemVer；`REFERENCE_VERSION` 與 oracle 版本同步，oracle 升版時要重新產生 golden 檔並更新 `docs/parity.md`。
 
 ## 10. 驗收標準

@@ -24,6 +24,15 @@
 
 ## 安裝
 
+### 透過 npm 安裝
+
+需要 Node.js 18 以上版本。安裝時會從對應版本的 GitHub Release 下載 CLI 並驗證 SHA-256。若套件管理器略過安裝腳本，則在首次執行時下載。
+
+```sh
+npm install -g markdown-fixer
+markdown-fixer --version
+```
+
 ### 從原始碼安裝
 
 需要 Rust 1.85 以上：
@@ -36,7 +45,7 @@ cargo install --path crates/markdown-fixer-cli
 
 ### 預先編譯的執行檔
 
-[GitHub Releases](https://github.com/doggy8088/markdown-fixer/releases) 提供 macOS（x86_64、aarch64）、Linux（x86_64、aarch64，glibc 與 musl）、Windows（x86_64、aarch64）的 CLI 與 C ABI 函式庫。每個檔案附 `.sha256`，另有彙整的 `SHA256SUMS`。shell／PowerShell 安裝程式、Homebrew tap 與 npm 包裝列為後續工作。發佈流程見 [docs/release.md](docs/release.md)。
+[GitHub Releases](https://github.com/doggy8088/markdown-fixer/releases) 提供 macOS（x86_64、aarch64）、Linux（x86_64、aarch64，glibc 與 musl）、Windows（x86_64、aarch64）的 CLI 與 C ABI 函式庫。每個檔案附 `.sha256`，另有彙整的 `SHA256SUMS`。shell／PowerShell 安裝程式與 Homebrew tap列為後續工作。發佈流程見 [docs/release.md](docs/release.md)。
 
 ### crates.io
 
