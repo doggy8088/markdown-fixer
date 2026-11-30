@@ -1,9 +1,9 @@
 # markdown-fixer（Rust 版）產品需求文件
 
-- **狀態**：v0.1 草案，實作中
+- **狀態**：v0.2.0 已發佈（crates.io、npm、GitHub Releases）；〈10. 驗收標準〉的勾選尚未更新
 - **擁有者**：Will 保哥
-- **最後更新**：2026-11-05
-- **參考實作**：`reference/js/markdown-fixer.mjs`（JS v1.1.0，來源為 [doggy8088/skills](https://github.com/doggy8088/skills) 的 `skills/markdown-autocorrect/`）
+- **最後更新**：2026-12-01
+- **參考實作**：`reference/js/markdown-fixer.mjs`（JS v1.5.0，來源為 [doggy8088/skills](https://github.com/doggy8088/skills) 的 `skills/markdown-autocorrect/`）
 
 ## 1. 背景
 
@@ -24,7 +24,7 @@
 - **G3 可嵌入**：Rust 應用程式以 `markdown-fixer` crate 直接呼叫；其他語言透過 C ABI（`cdylib`／`staticlib`）呼叫。
 - **G4 剪貼簿工作流程**：提供 Karabiner-Elements 設定範例，按熱鍵就把剪貼簿裡的 Markdown 正規化後貼上。
 - **G5 dedent-paste 整合**：`dedent-paste` 在既有的去縮排流程後，自動偵測內容是否為 Markdown，若是則輸出正規化後的 Markdown。
-- **G6 品質**：以接近真實的 Markdown 語料做差異測試（differential testing），涵蓋全部 48 條規則與主要使用情境。
+- **G6 品質**：以接近真實的 Markdown 語料做差異測試（differential testing），涵蓋全部 51 條規則與主要使用情境。
 
 ### 2.2 非目標
 
@@ -395,12 +395,12 @@ void mdfix_string_free(char *s);
 
 - crates.io：`markdown-fixer`（函式庫）與 `markdown-fixer-cli`（執行檔）。名稱在發佈前再確認可用。
 - GitHub Releases：以 cargo-dist 或與 `mhtml` 相同的 release workflow 產出各平台執行檔、shell／PowerShell installer 與 checksum。
-- npm 包裝下載並驗證原生執行檔。Homebrew tap 列為後續工作，參考 `mhtml` 與 `dedent-paste` 的做法。
+- npm 包裝下載並驗證原生執行檔。Homebrew tap 已上線（`doggy8088/homebrew-markdown-fixer`，formula 手寫、涵蓋 macOS 與 Linux 四個平台），更新與驗證流程見 `docs/homebrew.md`。
 - 版本號採 SemVer；`REFERENCE_VERSION` 與 oracle 版本同步，oracle 升版時要重新產生 golden 檔並更新 `docs/parity.md`。
 
 ## 10. 驗收標準
 
-- [ ] 48 條規則的目錄與 oracle 完全相同（有測試）。
+- [ ] 51 條規則的目錄與 oracle 完全相同（有測試）。
 - [ ] 42 個移植自 JS 的測試全部通過。
 - [ ] Golden 語料至少 40 份文件、總計至少 3,000 行，全部與 oracle 一致。
 - [ ] 差異模糊測試連續跑 10,000 份隨機文件，沒有未記錄的差異。

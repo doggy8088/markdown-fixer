@@ -79,7 +79,7 @@ crates.io 只能替已經存在的 crate 設定 trusted publisher，而且每個
 
 ## 後續
 
-shell／PowerShell installer 已完成：`site/install.sh` 與 `site/install.ps1` 隨官網部署，一律安裝 `/releases/latest` 指向的版本，所以發佈新版不需要改腳本；`.github/workflows/installers.yml` 會在 `Release` workflow 成功跑完後實際安裝一次驗證，說明見 [`site/README.md`](../site/README.md)〈一行安裝〉。Homebrew tap 列為後續工作（PRD〈9〉），做法參考 `mhtml` 與 `dedent-paste`。目前的 workflow 沿用 `mhtml` 的手寫 matrix，沒有使用 cargo-dist；之後若改用 cargo-dist，要確認它能同時打包 FFI 函式庫與標頭檔。
+shell／PowerShell installer 已完成：`site/install.sh` 與 `site/install.ps1` 隨官網部署，一律安裝 `/releases/latest` 指向的版本，所以發佈新版不需要改腳本；`.github/workflows/installers.yml` 會在 `Release` workflow 成功跑完後實際安裝一次驗證，說明見 [`site/README.md`](../site/README.md)〈一行安裝〉。Homebrew tap 已完成：formula 放在本 repo 的 `homebrew/`，發佈到 `doggy8088/homebrew-markdown-fixer`；發版後要手動同步四個 `url` 與 `sha256`，步驟與驗證方式見 [homebrew.md](homebrew.md)。目前的 workflow 沿用 `mhtml` 的手寫 matrix，沒有使用 cargo-dist；之後若改用 cargo-dist，要確認它能同時打包 FFI 函式庫與標頭檔。
 
 ## npm 發佈
 

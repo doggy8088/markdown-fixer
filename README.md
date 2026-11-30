@@ -8,8 +8,6 @@
 - **Rust 函式庫**：`markdown_fixer::fix_document(&text, &options)`，不做 I/O，可以嵌入任何應用程式。
 - **C ABI**：`cdylib`／`staticlib` 與 C 標頭檔，給 Swift、C#、Go、Python 等語言呼叫。
 
-> **狀態**：v0.1，實作中。下文標示「規劃中」的項目還沒完成。進度以 [`PRD.md`](PRD.md)〈10. 驗收標準〉為準。
-
 ## 為什麼要有 Rust 版
 
 原本的 Node 腳本已經在日常寫作、AI agent 產出文件與 CI 裡證明有用，但有三個限制：
@@ -42,6 +40,18 @@ irm https://markdown-fixer.gh.miniasp.com/install.ps1 | iex
 
 指定版本或安裝目錄：`curl -fsSL https://markdown-fixer.gh.miniasp.com/install.sh | sh -s -- --version 0.2.0 --dir /usr/local/bin`；PowerShell 先設定 `$env:MARKDOWN_FIXER_VERSION` 或 `$env:MARKDOWN_FIXER_INSTALL_DIR`。腳本原始碼在 [`site/install.sh`](site/install.sh) 與 [`site/install.ps1`](site/install.ps1)，說明見 [`site/README.md`](site/README.md)〈一行安裝〉。
 
+### Homebrew
+
+macOS 與 Linux 已經有 Homebrew 的話，三步驟裝好：
+
+```sh
+brew tap doggy8088/markdown-fixer
+brew trust doggy8088/markdown-fixer
+brew install markdown-fixer
+```
+
+Homebrew 6 起，第三方 tap 要先 `brew trust` 一次才會載入 formula。升級用 `brew upgrade markdown-fixer`。tap 只裝 CLI，不含 musl 版與 C ABI 函式庫；formula 的內容、發版更新步驟與驗證方式見 [docs/homebrew.md](docs/homebrew.md)。
+
 ### 透過 npm 安裝
 
 需要 Node.js 18 以上版本。安裝時會從套件指定的 GitHub Release 下載 CLI 並驗證 SHA-256。若套件管理器略過安裝腳本，則在首次執行時下載。
@@ -63,7 +73,7 @@ cargo install --path crates/markdown-fixer-cli
 
 ### 預先編譯的執行檔
 
-[GitHub Releases](https://github.com/doggy8088/markdown-fixer/releases) 提供 macOS（x86_64、aarch64）、Linux（x86_64、aarch64，glibc 與 musl）、Windows（x86_64、aarch64）的 CLI 與 C ABI 函式庫。每個檔案附 `.sha256`，另有彙整的 `SHA256SUMS`。Homebrew tap 列為後續工作。發佈流程見 [docs/release.md](docs/release.md)。
+[GitHub Releases](https://github.com/doggy8088/markdown-fixer/releases) 提供 macOS（x86_64、aarch64）、Linux（x86_64、aarch64，glibc 與 musl）、Windows（x86_64、aarch64）的 CLI 與 C ABI 函式庫。每個檔案附 `.sha256`，另有彙整的 `SHA256SUMS`。Homebrew 使用者可以用上面的 tap。發佈流程見 [docs/release.md](docs/release.md)。
 
 ### crates.io
 

@@ -218,7 +218,7 @@
           <code><span class="prompt" aria-hidden="true">$ </span><span data-install-cmd>curl -fsSL https://markdown-fixer.gh.miniasp.com/install.sh | sh</span></code>
           <button class="copy" type="button" data-copy="curl -fsSL https://markdown-fixer.gh.miniasp.com/install.sh | sh" aria-label="複製安裝指令" data-en-aria-label="Copy the install command" data-en="Copy">複製</button>
         </div>
-        <a class="more-install" href="#install" data-en="Windows, npm, Cargo and other ways to install">Windows、npm、Cargo 與其他安裝方式</a>
+        <a class="more-install" href="#install" data-en="Windows, Homebrew, npm, Cargo and other ways to install">Windows、Homebrew、npm、Cargo 與其他安裝方式</a>
         <button class="replay" type="button" data-replay hidden data-en="Replay the correction">重看一次批改</button>
       </div>
     </div>
@@ -751,6 +751,13 @@ int main(void) {
         </div>
       </div>
       <div class="cmd-group">
+        <p class="cmd-label" data-en="Already have Homebrew">已經有 Homebrew</p>
+        <div class="cmd">
+          <code>brew tap doggy8088/markdown-fixer<br>brew trust doggy8088/markdown-fixer<br>brew install markdown-fixer</code>
+          <button class="copy" type="button" data-copy="brew tap doggy8088/markdown-fixer&#10;brew trust doggy8088/markdown-fixer&#10;brew install markdown-fixer" aria-label="複製 Homebrew 安裝指令" data-en-aria-label="Copy the Homebrew install command" data-en="Copy">複製</button>
+        </div>
+      </div>
+      <div class="cmd-group">
         <p class="cmd-label" data-en="Already have Node.js 18 or later">已經有 Node.js 18 以上</p>
         <div class="cmd">
           <code>npm install -g @willh/markdown-fixer</code>
@@ -778,7 +785,7 @@ int main(void) {
 
       <div class="install-actions">
         <a class="btn" href="https://github.com/doggy8088/markdown-fixer/releases" data-en="Download prebuilt binaries">下載預先編譯版本</a>
-        <p class="note" data-en="The CLI and C ABI libraries for macOS, Linux and Windows, each with a .sha256 file plus SHA256SUMS. A Homebrew tap is still planned.">macOS、Linux、Windows 的 CLI 與 C ABI 函式庫，每個檔案附 .sha256 與 SHA256SUMS。Homebrew tap 還在規劃中。</p>
+        <p class="note" data-en="The CLI and C ABI libraries for macOS, Linux and Windows, each with a .sha256 file plus SHA256SUMS. The Homebrew tap is installed with three commands, shown above.">macOS、Linux、Windows 的 CLI 與 C ABI 函式庫，每個檔案附 .sha256 與 SHA256SUMS。Homebrew tap 用上面的三步驟安裝。</p>
       </div>
     </div>
 
