@@ -62,7 +62,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "markdown-fixer",
-  "softwareVersion": "0.1.3",
+  "softwareVersion": "0.2.0",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "description": "51 條規則的 Markdown 語法檢查與自動修正工具。可以安全修正的交給 --write，需要人判斷的只報告。",
@@ -128,7 +128,7 @@
 <section class="shell section section--flush" id="demo" aria-labelledby="demo-title">
   <div class="section__head">
     <h2 id="demo-title">看它怎麼修</h2>
-    <p class="section__note">四段真實輸入，輸出是 0.1.3 直接執行後貼上，沒有改寫。</p>
+    <p class="section__note">四段真實輸入，輸出是 0.2.0 直接執行後貼上，沒有改寫。</p>
   </div>
 
   <article class="proof">
@@ -168,6 +168,10 @@
 <span class="t">3 problem(s) in 1 file(s): 3 fixable, 0 error(s), 3 warning(s), 0 info.</span>
 <span class="t"></span>
 <span class="t"><span class="p">$ </span>markdown-fixer --write heading.md</span>
+<span class="t">heading.md</span>
+<span class="t">  No problems.</span>
+<span class="t">  Fixed 3 issue(s).</span>
+<span class="t"></span>
 <span class="t">Fixed 3 issue(s) in 1 file(s).</span>
 <span class="t">No remaining Markdown issues.</span></code></pre>
   </article>
@@ -205,6 +209,10 @@
 <span class="t">1 problem(s) in 1 file(s): 1 fixable, 0 error(s), 1 warning(s), 0 info.</span>
 <span class="t"></span>
 <span class="t"><span class="p">$ </span>markdown-fixer --write table.md</span>
+<span class="t">table.md</span>
+<span class="t">  No problems.</span>
+<span class="t">  Fixed 1 issue(s).</span>
+<span class="t"></span>
 <span class="t">Fixed 1 issue(s) in 1 file(s).</span>
 <span class="t">No remaining Markdown issues.</span></code></pre>
   </article>
@@ -242,6 +250,10 @@
 <span class="t">3 problem(s) in 1 file(s): 3 fixable, 0 error(s), 3 warning(s), 0 info.</span>
 <span class="t"></span>
 <span class="t"><span class="p">$ </span>markdown-fixer --write cjk.md</span>
+<span class="t">cjk.md</span>
+<span class="t">  No problems.</span>
+<span class="t">  Fixed 3 issue(s).</span>
+<span class="t"></span>
 <span class="t">Fixed 3 issue(s) in 1 file(s).</span>
 <span class="t">No remaining Markdown issues.</span></code></pre>
   </article>
@@ -251,7 +263,7 @@
       <h3>空白與檔尾 <code>whitespace.md</code></h3>
       <p class="proof__rules">MDX004 · MDX005 · MDX003 · <b>3 個可修正</b></p>
     </div>
-    <p class="proof__lead">三個空行收成一個、去掉行尾空白、補上檔尾換行。</p>
+    <p class="proof__lead">行尾三個空格只留下強制換行用的兩個、三個空行收成一個、再補上檔尾換行。</p>
     <div class="proof__sheets">
       <figure class="sheet">
         <figcaption><span>修正前</span><span class="file">whitespace.md</span><span>· 第 3、4 行將刪除</span></figcaption>
@@ -283,6 +295,10 @@
 <span class="t">3 problem(s) in 1 file(s): 3 fixable, 0 error(s), 3 warning(s), 0 info.</span>
 <span class="t"></span>
 <span class="t"><span class="p">$ </span>markdown-fixer --write whitespace.md</span>
+<span class="t">whitespace.md</span>
+<span class="t">  No problems.</span>
+<span class="t">  Fixed 3 issue(s).</span>
+<span class="t"></span>
 <span class="t">Fixed 3 issue(s) in 1 file(s).</span>
 <span class="t">No remaining Markdown issues.</span></code></pre>
   </article>
@@ -331,7 +347,7 @@
 <section class="shell section" id="rules" aria-labelledby="rules-title">
   <div class="section__head">
     <h2 id="rules-title">哪一條該由人判斷，寫得清楚。</h2>
-    <p class="section__note">分類與條數取自 0.1.3 的 <code>--list-rules</code>。</p>
+    <p class="section__note">分類與條數取自 0.2.0 的 <code>--list-rules</code>。</p>
   </div>
   <p class="lead">21 條可自動修正，30 條只報告。7 條 <code>error</code> 會讓 CI 失敗，8 條 <code>info</code> 只有在 <code>--strict</code> 時才算失敗。</p>
 
@@ -613,7 +629,7 @@ int main(void) {
 <footer class="foot">
   <div class="shell foot__grid">
     <div>
-      <p class="foot__brand"><span class="wordmark__hash" aria-hidden="true">#</span>markdown-fixer <span class="ver">0.1.3</span></p>
+      <p class="foot__brand"><span class="wordmark__hash" aria-hidden="true">#</span>markdown-fixer <span class="ver">0.2.0</span></p>
       <p class="foot__licence">MIT 授權 · 單一 Rust 執行檔</p>
     </div>
     <nav aria-label="頁尾">
@@ -624,7 +640,7 @@ int main(void) {
         <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT 授權</a></li>
       </ul>
     </nav>
-    <p class="foot__meta">© 2026 <a href="https://github.com/doggy8088" target="_blank" rel="noopener noreferrer">Will 保哥</a>，以 MIT 授權釋出。規則目錄與示範輸出取自 markdown-fixer 0.1.3 的實際執行結果。</p>
+    <p class="foot__meta">© 2026 <a href="https://github.com/doggy8088" target="_blank" rel="noopener noreferrer">Will 保哥</a>，以 MIT 授權釋出。規則目錄與示範輸出取自 markdown-fixer 0.2.0 的實際執行結果。</p>
   </div>
 </footer>
 
