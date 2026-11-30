@@ -46,11 +46,20 @@ python3 -m http.server 4173
 
 ## 發佈
 
-目標網址是 `https://markdown-fixer.gh.miniasp.com/`，走 GitHub Pages：`main` 分支、`/site` 目錄；`/site` 不含其他依賴，根路徑就能開。寫這份文件時 Pages 還沒啟用（`gh api repos/doggy8088/markdown-fixer --jq .has_pages` 回 `false`），所以這個網址與 `https://doggy8088.github.io/markdown-fixer/` 都還是 404。啟用後才算真的發佈，在那之前不要對外說站台上線了。
+站台在 `https://markdown-fixer.gh.miniasp.com/`，2026-11-30 啟用，`https_enforced` 為 `true`。
 
-自訂網域要三件事同時成立：DNS 把 `markdown-fixer` 指成 CNAME `doggy8088.github.io`、repo 的 Settings → Pages 填上 `markdown-fixer.gh.miniasp.com`、以及 `site/CNAME` 這個檔案存在。少掉 `CNAME` 檔，下一次部署會把自訂網域設定清掉。DNS 這一項已經就緒，後兩項還要進 repo 設定才會成立。
+部署走 GitHub Pages 的 Actions 流程，設定在 `.github/workflows/pages.yml`：`main` 分支有 `site/**` 變更時，把整個 `site/` 打包成 artifact 上傳再部署。之所以不用 Settings 裡的「Deploy from a branch」，是因為那個來源的 path 只接受 `/` 或 `/docs`（API 對 `/site` 直接回 422），而站台在 `site/`。改用 Actions 之後目錄不必搬，站台本身仍然是純靜態、沒有建置步驟。
 
-憑證是 GitHub 自己簽的，Settings → Pages 填完網域到 `*.miniasp.com` 憑證生效之間會有空窗，這段時間 `https://` 會因為憑證不符而連不上，先確認憑證涵蓋新網域再勾 `Enforce HTTPS`。
+自訂網域要四件事同時成立：DNS 把 `markdown-fixer` 指成 CNAME `doggy8088.github.io`、Pages 的 custom domain 設為 `markdown-fixer.gh.miniasp.com`、`site/CNAME` 這個檔案存在、以及 `protected_domain_state` 回 `verified`。少掉 `CNAME` 檔，下一次部署會把自訂網域設定清掉。
+
+憑證由 GitHub 代簽，目前是 Let's Encrypt、效期約 90 天並自動續。從設定網域到簽發之間有數分鐘空窗，那段時間 `https://` 會回憑證錯誤；用 `openssl s_client -connect markdown-fixer.gh.miniasp.com:443 -servername markdown-fixer.gh.miniasp.com` 確認 `subject` 已經是這個網域、而不是 `*.github.io`，再勾 `Enforce HTTPS`。勾選的當下也會中斷一兩分鐘，重試就會恢復。
+
+啟用與排查時踩到的陷阱，記在這裡：
+
+- 建立 Pages 的 API 請求就算帶了 `cname`，回應裡的 `cname` 仍是 `null`。自訂網域要用 `PUT /repos/{owner}/{repo}/pages` 另外設定一次才寫得進去。
+- 在 Pages 啟用之前推送的 workflow 一定失敗，因為那時還沒有 Pages 站台可以部署。啟用後重新推送，或 `gh workflow run pages.yml` 手動觸發一次即可。
+- `deploy-pages` 偶爾會在 artifact 剛上傳完成時回報 `No artifacts named "github-pages" were found`。那是 API 的競態，不是設定錯誤，`gh run rerun <run-id> --failed` 重跑就會過，不用改 workflow。
+- 勾完 `Enforce HTTPS` 之後，`http://` 的首頁可能還會回 200 一小段時間。那是 CDN 上舊的 `Cache-Control: max-age=600` 還在，其他路徑已即時 301，等快取過期就一致了。
 
 換網域或路徑時，這幾處要一起改（沒有建置步驟可以自動替換）：
 
