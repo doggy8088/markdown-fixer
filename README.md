@@ -24,6 +24,24 @@
 
 ## 安裝
 
+### 一行安裝（建議）
+
+不需要先裝 Rust、Node.js 或任何相依套件。安裝程式從 GitHub Releases 下載對應平台的執行檔，以 `.sha256` 驗證後放進 `~/.local/bin`（Windows 是 `%LOCALAPPDATA%\Programs\markdown-fixer\bin`，並加入使用者 PATH）。
+
+macOS 與 Linux：
+
+```sh
+curl -fsSL https://markdown-fixer.gh.miniasp.com/install.sh | sh
+```
+
+Windows（PowerShell）：
+
+```powershell
+irm https://markdown-fixer.gh.miniasp.com/install.ps1 | iex
+```
+
+指定版本或安裝目錄：`curl -fsSL https://markdown-fixer.gh.miniasp.com/install.sh | sh -s -- --version 0.2.0 --dir /usr/local/bin`；PowerShell 先設定 `$env:MARKDOWN_FIXER_VERSION` 或 `$env:MARKDOWN_FIXER_INSTALL_DIR`。腳本原始碼在 [`site/install.sh`](site/install.sh) 與 [`site/install.ps1`](site/install.ps1)，說明見 [`site/README.md`](site/README.md)〈一行安裝〉。
+
 ### 透過 npm 安裝
 
 需要 Node.js 18 以上版本。安裝時會從套件指定的 GitHub Release 下載 CLI 並驗證 SHA-256。若套件管理器略過安裝腳本，則在首次執行時下載。
@@ -45,7 +63,7 @@ cargo install --path crates/markdown-fixer-cli
 
 ### 預先編譯的執行檔
 
-[GitHub Releases](https://github.com/doggy8088/markdown-fixer/releases) 提供 macOS（x86_64、aarch64）、Linux（x86_64、aarch64，glibc 與 musl）、Windows（x86_64、aarch64）的 CLI 與 C ABI 函式庫。每個檔案附 `.sha256`，另有彙整的 `SHA256SUMS`。shell／PowerShell 安裝程式與 Homebrew tap列為後續工作。發佈流程見 [docs/release.md](docs/release.md)。
+[GitHub Releases](https://github.com/doggy8088/markdown-fixer/releases) 提供 macOS（x86_64、aarch64）、Linux（x86_64、aarch64，glibc 與 musl）、Windows（x86_64、aarch64）的 CLI 與 C ABI 函式庫。每個檔案附 `.sha256`，另有彙整的 `SHA256SUMS`。Homebrew tap 列為後續工作。發佈流程見 [docs/release.md](docs/release.md)。
 
 ### crates.io
 

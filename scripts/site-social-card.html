@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- 官網社群卡 site/assets/img/social-card.png 的來源。用無頭 Chrome 以 1200×630 視窗截圖：
+     "Google Chrome" --headless=new --hide-scrollbars --virtual-time-budget=8000 --window-size=1200,630 --screenshot=site/assets/img/social-card.png "file://$PWD/scripts/site-social-card.html" -->
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=LXGW+WenKai+TC:wght@400;700&display=block">
+<style>
+  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f6f8f3;color:#1c2620}
+  .wrap{padding:64px 72px;box-sizing:border-box;height:100%;display:flex;flex-direction:column}
+  .row{--c:96px;display:grid;grid-template-columns:repeat(11,var(--c));height:var(--c);margin-bottom:22px;
+    background:
+      linear-gradient(#86b79a,#86b79a) top/100% 1px no-repeat,
+      linear-gradient(#86b79a,#86b79a) bottom/100% 1px no-repeat,
+      linear-gradient(#86b79a,#86b79a) right/1px 100% no-repeat,
+      linear-gradient(to right,#86b79a 0 1px,transparent 1px) 0 0/var(--c) 100% repeat-x,#fcfdfa;width:calc(var(--c)*11);position:relative}
+  .row span{display:grid;place-items:center;font-family:"LXGW WenKai TC";font-weight:700;font-size:64px;line-height:1}
+  .row .p{font-weight:400}
+  .md{--c:calc(1056px / 14);grid-template-columns:repeat(14,var(--c));width:calc(var(--c)*14);margin-top:14px}
+  .md span{font-size:36px;font-weight:400}
+  .md .a{font-family:"Fragment Mono";font-size:28px;color:#2b6b4a}
+  .md svg{position:absolute;overflow:visible}
+  .md path{fill:none;stroke:#cf2530;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .note{position:absolute;left:calc(1056px / 14 * 8.3);margin:0;top:50%;transform:translateY(-50%) rotate(-2.5deg);font-family:"LXGW WenKai TC";font-size:30px;color:#cf2530;white-space:nowrap}
+  .note small{font-family:"Fragment Mono";font-size:18px;margin-left:10px}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;font-family:"Fragment Mono";font-size:24px}
+  .foot b{color:#cf2530;font-weight:400;margin-right:10px}
+  .foot span{color:#56635a;font-size:20px}
+</style></head><body><div class="wrap">
+  <div class="row"><span>語</span><span>法</span><span>修</span><span>得</span><span>乾</span><span>淨</span><span class="p">，</span></div>
+  <div class="row"><span>意</span><span>思</span><span>一</span><span>字</span><span>不</span><span>動</span><span class="p">。</span></div>
+  <div class="row md">
+    <span class="a">**</span><span>審</span><span>查</span><span class="a">**</span><span>：</span><span>通</span><span>過</span>
+    <svg style="left:calc(1056px / 14 * 3);top:0;width:calc(1056px / 7);height:calc(1056px / 14)" viewBox="0 0 200 100" preserveAspectRatio="none"><path d="M22 18 C40 -6 92 -4 100 50 C108 104 160 106 178 82"/></svg>
+    <p class="note">冒號移到粗體外<small>MDX042</small></p>
+  </div>
+  <div class="foot"><div><b>#</b>markdown-fixer</div><span>markdown-fixer.gh.miniasp.com　0.2.0</span></div>
+</div></body></html>

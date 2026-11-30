@@ -1,0 +1,109 @@
+name: Installers
+
+# 以最新的 GitHub Release 實際跑一次 site/install.sh 與 site/install.ps1，
+# 確認一行安裝指令在 macOS、Linux、Windows 上都裝得起來、跑得動。
+# 腳本說明見 site/README.md〈一行安裝〉。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/install.sh
+      - site/install.ps1
+      - .github/workflows/installers.yml
+  pull_request:
+    paths:
+      - site/install.sh
+      - site/install.ps1
+      - .github/workflows/installers.yml
+  # Release 由 release.yml 以預設的 GITHUB_TOKEN 建立，不會觸發 `release: published`，
+  # 所以改成等 Release workflow 成功跑完。
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -s sh site/install.sh
+
+  install-sh:
+    name: install.sh on ${{ matrix.os }}
+    needs: shellcheck
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install with sh
+        run: sh site/install.sh --dir "$RUNNER_TEMP/bin"
+      - name: Run the installed binary
+        run: |
+          "$RUNNER_TEMP/bin/markdown-fixer" --version
+          out=$(printf '#Title\n' | "$RUNNER_TEMP/bin/markdown-fixer" --stdin --write --quiet)
+          [ "$out" = "# Title" ]
+      - name: Install a pinned version through a pipe
+        run: |
+          cat site/install.sh | MARKDOWN_FIXER_INSTALL_DIR="$RUNNER_TEMP/pinned" sh -s -- --version 0.1.3
+          "$RUNNER_TEMP/pinned/markdown-fixer" --version | grep -q '0.1.3'
+
+  install-sh-alpine:
+    name: install.sh on Alpine (busybox wget)
+    needs: shellcheck
+    runs-on: ubuntu-latest
+    container: alpine:3
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh site/install.sh
+      - run: ~/.local/bin/markdown-fixer --version
+
+  install-ps1:
+    name: install.ps1 on ${{ matrix.os }} (${{ matrix.shell }})
+    needs: shellcheck
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      # 照使用者實際的用法跑 `irm | iex`。本機伺服器刻意以 application/octet-stream、
+      # 不帶 charset 送出，模擬 GitHub Pages 送 .ps1 的方式。
+      - name: Serve install.ps1 over HTTP
+        run: |
+          $server = @'
+          import functools, http.server
+          class H(http.server.SimpleHTTPRequestHandler):
+              extensions_map = {'.ps1': 'application/octet-stream', '': 'application/octet-stream'}
+          http.server.ThreadingHTTPServer(('127.0.0.1', 8765), functools.partial(H, directory='site')).serve_forever()
+          '@
+          Set-Content -Path "$env:RUNNER_TEMP\serve.py" -Value $server
+          Start-Process -FilePath python -ArgumentList "$env:RUNNER_TEMP\serve.py" -WindowStyle Hidden
+          Start-Sleep -Seconds 3
+      - name: Install through irm | iex
+        run: |
+          # Actions 會預先設成 stop；先改回預設值，才看得出安裝程式有沒有把設定留在工作階段裡。
+          $ErrorActionPreference = 'Continue'
+          irm http://127.0.0.1:8765/install.ps1 | iex
+          if ($ErrorActionPreference -ne 'Continue') { throw "installer leaked ErrorActionPreference=$ErrorActionPreference" }
+      - name: Run the installed binary
+        run: |
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\markdown-fixer\bin\markdown-fixer.exe'
+          & $exe --version
+          $out = '#Title' | & $exe --stdin --write --quiet
+          if ($out -ne '# Title') { throw "unexpected output: $out" }
+          $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if ($userPath -notlike '*markdown-fixer\bin*') { throw 'install dir was not added to the user PATH' }
