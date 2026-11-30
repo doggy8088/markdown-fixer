@@ -1,0 +1,49 @@
+name: Deploy site to GitHub Pages
+
+# site/ 是純靜態檔（沒有建置流程、沒有相依套件），直接把整個目錄打包上傳。
+#
+# 為什麼不用 Settings → Pages 的「Deploy from a branch」：分支來源的 path 只接受
+# `/` 或 `/docs`（API 會回 422），而站台放在 site/。所以改用 Pages 的 Actions
+# 發佈流程，不需要搬動目錄，也不必替站台加建置步驟。
+#
+# 網站內容的維護說明見 site/README.md。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同一時間只跑一個部署；不要取消進行中的那一個，避免站台停在中途狀態。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write # 建立部署
+      id-token: write # 以 OIDC 向 Pages 驗證來源
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - name: Upload site/ as the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
