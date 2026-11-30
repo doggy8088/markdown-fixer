@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>markdown-fixer：安全修正 Markdown 語法，意思一字不動</title>
+<meta name="description" content="51 條規則的 Markdown 語法檢查與自動修正工具。可以安全修正的交給 --write，需要人判斷的只報告。單一 Rust 執行檔，沒有執行期相依。">
+<meta name="author" content="Will 保哥">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)">
+<script>
+  (function () {
+    var root = document.documentElement;
+    root.classList.add('js');
+    var theme = 'light';
+    try {
+      var stored = window.localStorage.getItem('mdx-theme');
+      if (stored === 'light' || stored === 'dark') {
+        theme = stored;
+      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        theme = 'dark';
+      }
+    } catch (error) {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+TC:wght@400;600;900&display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="canonical" href="https://markdown-fixer.gh.miniasp.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="markdown-fixer">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="markdown-fixer：安全修正 Markdown 語法，意思一字不動">
+<meta property="og:description" content="51 條規則的 Markdown 語法檢查與自動修正工具。可以安全修正的交給 --write，需要人判斷的只報告。單一 Rust 執行檔，沒有執行期相依。">
+<meta property="og:url" content="https://markdown-fixer.gh.miniasp.com/">
+<meta property="og:image" content="https://markdown-fixer.gh.miniasp.com/assets/img/social-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="白紙黑字上的 markdown-fixer 標語：語法修得乾淨，意思一字不動。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="markdown-fixer：安全修正 Markdown 語法，意思一字不動">
+<meta name="twitter:description" content="51 條規則的 Markdown 檢查與自動修正工具，單一 Rust 執行檔，沒有執行期相依。">
+<meta name="twitter:image" content="https://markdown-fixer.gh.miniasp.com/assets/img/social-card.png">
+<meta name="twitter:image:alt" content="白紙黑字上的 markdown-fixer 標語：語法修得乾淨，意思一字不動。">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="assets/img/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "markdown-fixer",
+  "softwareVersion": "0.1.3",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Linux, Windows",
+  "description": "51 條規則的 Markdown 語法檢查與自動修正工具。可以安全修正的交給 --write，需要人判斷的只報告。",
+  "url": "https://markdown-fixer.gh.miniasp.com/",
+  "inLanguage": "zh-Hant-TW",
+  "codeRepository": "https://github.com/doggy8088/markdown-fixer",
+  "license": "https://github.com/doggy8088/markdown-fixer/blob/main/LICENSE",
+  "isAccessibleForFree": true,
+  "author": {
+    "@type": "Person",
+    "name": "Will 保哥",
+    "url": "https://github.com/doggy8088",
+    "sameAs": [
+      "https://github.com/doggy8088"
+    ]
+  }
+}
+</script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">跳至主要內容</a>
+
+<header class="masthead" data-scrolled="false">
+  <div class="shell masthead__inner">
+    <a class="wordmark" href="#top" aria-label="markdown-fixer 首頁"><span class="wordmark__hash" aria-hidden="true">#</span>markdown-fixer</a>
+    <nav class="nav" aria-label="主要">
+      <ul>
+        <li><a href="#demo">示範</a></li>
+        <li><a href="#safety">安全</a></li>
+        <li><a href="#rules">規則</a></li>
+        <li><a href="#usage">用法</a></li>
+        <li><a href="#install">安裝</a></li>
+      </ul>
+    </nav>
+    <button class="themer" type="button" data-theme-toggle aria-label="切換為深色主題">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"></circle>
+        <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M20 14.4A8.2 8.2 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<p class="sr-only" role="status" aria-live="polite" id="copy-status"></p>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="shell">
+    <h1 id="hero-title"><span>語法修得乾淨，</span><span>意思一字不動。</span></h1>
+    <p class="hero__sub">51 條規則，只改語法，不改你寫的字。</p>
+    <div class="hero__act">
+      <div class="install">
+        <code><span class="prompt" aria-hidden="true">$ </span>cargo install markdown-fixer-cli <span class="nb">--locked</span></code>
+        <button class="copy" type="button" data-copy="cargo install markdown-fixer-cli --locked" aria-label="複製安裝指令">複製</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="shell section section--flush" id="demo" aria-labelledby="demo-title">
+  <div class="section__head">
+    <h2 id="demo-title">看它怎麼修</h2>
+    <p class="section__note">四段真實輸入，輸出是 0.1.3 直接執行後貼上，沒有改寫。</p>
+  </div>
+
+  <article class="proof">
+    <div class="proof__head">
+      <h3>標題與清單 <code>heading.md</code></h3>
+      <p class="proof__rules">MDX010 · MDX030 ×2 · <b>3 個可修正</b></p>
+    </div>
+    <p class="proof__lead"><code>#</code> 與 <code>-</code> 後面各補一個空格，標題與清單的文字完全不動。</p>
+    <div class="proof__sheets">
+      <figure class="sheet">
+        <figcaption><span>修正前</span><span class="file">heading.md</span><span>紅線：回報位置</span></figcaption>
+        <div class="code">
+          <div class="gutter" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+          <pre><code><mark class="bad">#</mark>標題
+
+<mark class="bad">-</mark>item
+<mark class="bad">-</mark>第二項</code></pre>
+        </div>
+      </figure>
+      <figure class="sheet">
+        <figcaption><span>修正後</span><span class="file">heading.md</span><span>紅塊：插入的字元</span></figcaption>
+        <div class="code">
+          <div class="gutter" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+          <pre><code>#<ins class="ins-space"> </ins>標題
+
+-<ins class="ins-space"> </ins>item
+-<ins class="ins-space"> </ins>第二項</code></pre>
+        </div>
+      </figure>
+    </div>
+    <pre class="term" role="region" aria-label="markdown-fixer --check 與 --write 對 heading.md 的實際輸出" tabindex="0"><code><span class="t"><span class="p">$ </span>markdown-fixer --check heading.md</span>
+<span class="t">heading.md</span>
+<span class="t m">  1:2        <span class="sev">warning</span> MDX010  Add a space after the heading marker: "# " rather than "#". <span class="fx">(fixable)</span></span>
+<span class="t m">  3:2        <span class="sev">warning</span> MDX030  Add a space after the "-" list marker. <span class="fx">(fixable)</span></span>
+<span class="t m">  4:2        <span class="sev">warning</span> MDX030  Add a space after the "-" list marker. <span class="fx">(fixable)</span></span>
+<span class="t"></span>
+<span class="t">3 problem(s) in 1 file(s): 3 fixable, 0 error(s), 3 warning(s), 0 info.</span>
+<span class="t"></span>
+<span class="t"><span class="p">$ </span>markdown-fixer --write heading.md</span>
+<span class="t">Fixed 3 issue(s) in 1 file(s).</span>
+<span class="t">No remaining Markdown issues.</span></code></pre>
+  </article>
+
+  <article class="proof">
+    <div class="proof__head">
+      <h3>表格 <code>table.md</code></h3>
+      <p class="proof__rules">MDX060 · <b>1 個可修正</b></p>
+    </div>
+    <p class="proof__lead">分隔列每格補到三個連字號，原本的靠右對齊保留。</p>
+    <div class="proof__sheets">
+      <figure class="sheet">
+        <figcaption><span>修正前</span><span class="file">table.md</span><span>紅線：回報位置</span></figcaption>
+        <div class="code">
+          <div class="gutter" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+          <pre><code>| 欄位 | 值 |
+| <mark class="bad">-</mark> | <mark class="bad">--:</mark> |
+| a | 1 |</code></pre>
+        </div>
+      </figure>
+      <figure class="sheet">
+        <figcaption><span>修正後</span><span class="file">table.md</span><span>紅塊：插入的字元</span></figcaption>
+        <div class="code">
+          <div class="gutter" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+          <pre><code>| 欄位 | 值 |
+| -<ins class="ins">--</ins> | --<ins class="ins">-</ins>: |
+| a | 1 |</code></pre>
+        </div>
+      </figure>
+    </div>
+    <pre class="term" role="region" aria-label="markdown-fixer --check 與 --write 對 table.md 的實際輸出" tabindex="0"><code><span class="t"><span class="p">$ </span>markdown-fixer --check table.md</span>
+<span class="t">table.md</span>
+<span class="t m">  2:3        <span class="sev">warning</span> MDX060  Table delimiter cell has fewer than three hyphens. <span class="fx">(fixable)</span></span>
+<span class="t"></span>
+<span class="t">1 problem(s) in 1 file(s): 1 fixable, 0 error(s), 1 warning(s), 0 info.</span>
+<span class="t"></span>
+<span class="t"><span class="p">$ </span>markdown-fixer --write table.md</span>
+<span class="t">Fixed 1 issue(s) in 1 file(s).</span>
+<span class="t">No remaining Markdown issues.</span></code></pre>
+  </article>
+
+  <article class="proof">
+    <div class="proof__head">
+      <h3>CJK 粗體 <code>cjk.md</code></h3>
+      <p class="proof__rules">MDX042 ×3 · <b>3 個可修正</b></p>
+    </div>
+    <p class="proof__lead">把全形冒號移到 <code>**</code> 外面，GitHub 上的粗體才會生效，意思不變。</p>
+    <div class="proof__sheets">
+      <figure class="sheet">
+        <figcaption><span>修正前</span><span class="file">cjk.md</span><span>紅線：回報位置</span></figcaption>
+        <div class="code">
+          <div class="gutter" aria-hidden="true"><span>1</span><span>2</span></div>
+          <pre><code><mark class="bad">**審查執行：**</mark>2026-11-04
+<mark class="bad">**Spec 來源：**</mark>本次工作</code></pre>
+        </div>
+      </figure>
+      <figure class="sheet">
+        <figcaption><span>修正後</span><span class="file">cjk.md</span><span>紅塊：移動後的位置</span></figcaption>
+        <div class="code">
+          <div class="gutter" aria-hidden="true"><span>1</span><span>2</span></div>
+          <pre><code><ins class="ins">**審查執行**：</ins>2026-11-04
+<ins class="ins">**Spec 來源**：</ins>本次工作</code></pre>
+        </div>
+      </figure>
+    </div>
+    <pre class="term" role="region" aria-label="markdown-fixer --check 與 --write 對 cjk.md 的實際輸出" tabindex="0"><code><span class="t"><span class="p">$ </span>markdown-fixer --check cjk.md</span>
+<span class="t">cjk.md</span>
+<span class="t m">  1:1        <span class="sev">warning</span> MDX042  Unpaired `**` next to CJK or full-width punctuation renders literally instead of emphasis. Move the full-width punctuation outside the delimiters (`**X：**Y` becomes `**X**：Y`) or reword. <span class="fx">(fixable)</span></span>
+<span class="t m">  1:8        <span class="sev">warning</span> MDX042  Unpaired `**` next to CJK or full-width punctuation renders literally instead of emphasis. Move the full-width punctuation outside the delimiters (`**X：**Y` becomes `**X**：Y`) or reword. <span class="fx">(fixable)</span></span>
+<span class="t m">  2:11       <span class="sev">warning</span> MDX042  Unpaired `**` next to CJK or full-width punctuation renders literally instead of emphasis. Move the full-width punctuation outside the delimiters (`**X：**Y` becomes `**X**：Y`) or reword. <span class="fx">(fixable)</span></span>
+<span class="t"></span>
+<span class="t">3 problem(s) in 1 file(s): 3 fixable, 0 error(s), 3 warning(s), 0 info.</span>
+<span class="t"></span>
+<span class="t"><span class="p">$ </span>markdown-fixer --write cjk.md</span>
+<span class="t">Fixed 3 issue(s) in 1 file(s).</span>
+<span class="t">No remaining Markdown issues.</span></code></pre>
+  </article>
+
+  <article class="proof">
+    <div class="proof__head">
+      <h3>空白與檔尾 <code>whitespace.md</code></h3>
+      <p class="proof__rules">MDX004 · MDX005 · MDX003 · <b>3 個可修正</b></p>
+    </div>
+    <p class="proof__lead">三個空行收成一個、去掉行尾空白、補上檔尾換行。</p>
+    <div class="proof__sheets">
+      <figure class="sheet">
+        <figcaption><span>修正前</span><span class="file">whitespace.md</span><span>· 第 3、4 行將刪除</span></figcaption>
+        <div class="code">
+          <div class="gutter" aria-hidden="true"><span>1</span><span>2</span><span class="dead">3</span><span class="dead">4</span><span>5</span></div>
+          <pre><code>段落一。<del class="ws">···</del>
+
+
+
+段落二沒有換行結尾</code></pre>
+        </div>
+      </figure>
+      <figure class="sheet">
+        <figcaption><span>修正後</span><span class="file">whitespace.md</span><span>少了兩行，內容不變</span></figcaption>
+        <div class="code">
+          <div class="gutter" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+          <pre><code>段落一。
+
+段落二沒有換行結尾</code></pre>
+        </div>
+      </figure>
+    </div>
+    <pre class="term" role="region" aria-label="markdown-fixer --check 與 --write 對 whitespace.md 的實際輸出" tabindex="0"><code><span class="t"><span class="p">$ </span>markdown-fixer --check whitespace.md</span>
+<span class="t">whitespace.md</span>
+<span class="t m">  1:5        <span class="sev">warning</span> MDX004  Trailing whitespace. Exactly two trailing spaces create a hard line break; other trailing whitespace is noise. <span class="fx">(fixable)</span></span>
+<span class="t m">  3:1        <span class="sev">warning</span> MDX005  Multiple consecutive blank lines. Use one blank line between blocks. <span class="fx">(fixable)</span></span>
+<span class="t m">  5:1        <span class="sev">warning</span> MDX003  File does not end with a newline. <span class="fx">(fixable)</span></span>
+<span class="t"></span>
+<span class="t">3 problem(s) in 1 file(s): 3 fixable, 0 error(s), 3 warning(s), 0 info.</span>
+<span class="t"></span>
+<span class="t"><span class="p">$ </span>markdown-fixer --write whitespace.md</span>
+<span class="t">Fixed 3 issue(s) in 1 file(s).</span>
+<span class="t">No remaining Markdown issues.</span></code></pre>
+  </article>
+</section>
+
+<section class="slab" id="safety" aria-labelledby="safety-title">
+  <div class="shell">
+    <div class="ornament ornament--fleuron" aria-hidden="true"></div>
+    <h2 id="safety-title">只改語法，不改意思。</h2>
+    <p class="lead">每個候選修正都要先用 parser 重新渲染比對。渲染結果不同就不套用，在輸出裡列成 skipped；<code>--write</code> 也一定要指定路徑，不會自作主張動整個目錄。</p>
+
+    <div class="slab__cols">
+      <div>
+        <h3>原樣保留</h3>
+        <ul>
+          <li>fenced code 與 inline code</li>
+          <li>YAML frontmatter、raw HTML 區塊與 HTML 註解</li>
+          <li>數學式、URL、連結目的地</li>
+          <li>剛好兩個行尾空格，視為刻意的換行</li>
+        </ul>
+        <p class="note">這是行導向的啟發式檢查器，不是完整的 CommonMark parser。MDX010 與 MDX030 本質上有歧義，<code>--write</code> 之後請看 diff。</p>
+      </div>
+      <div>
+        <h3>整份檔案拒絕修正</h3>
+        <ul class="rules-list">
+          <li><span class="rid">MDX081</span><span>frontmatter 沒有關閉</span></li>
+          <li><span class="rid">MDX083</span><span>HTML 註解沒有關閉</span></li>
+          <li><span class="rid">MDX053</span><span>fence 的 info string 不合法</span></li>
+          <li><span class="rid">MDX085</span><span><code>$$</code> 數學區塊沒有關閉</span></li>
+          <li><span class="rid">MDX086</span><span>引言巢狀超過深度上限</span></li>
+        </ul>
+        <p class="note">這五條即使列在 <code>--ignore-rule</code> 也照樣阻擋，整份文件保持原樣並回報原因。</p>
+      </div>
+    </div>
+
+    <ol class="chain">
+      <li>讀取檔案</li>
+      <li>產生候選修正</li>
+      <li>重新渲染比對</li>
+      <li>寫入或略過</li>
+    </ol>
+    <p class="note">行為以 Node.js 參考實作（markdown-autocorrect skill 的 markdown-fixer.mjs）為準，用 golden 語料與差異模糊測試驗證。關閉渲染保護時，輸出與 Node 版逐位元組相同。</p>
+  </div>
+</section>
+
+<section class="shell section" id="rules" aria-labelledby="rules-title">
+  <div class="section__head">
+    <h2 id="rules-title">哪一條該由人判斷，寫得清楚。</h2>
+    <p class="section__note">分類與條數取自 0.1.3 的 <code>--list-rules</code>。</p>
+  </div>
+  <p class="lead">21 條可自動修正，30 條只報告。7 條 <code>error</code> 會讓 CI 失敗，8 條 <code>info</code> 只有在 <code>--strict</code> 時才算失敗。</p>
+
+  <div class="table-wrap">
+    <table class="rules">
+      <caption class="sr-only">51 條規則依分類的數量、可自動修正數與規則編號</caption>
+      <thead>
+        <tr>
+          <th scope="col">分類</th>
+          <th scope="col" class="n">條數</th>
+          <th scope="col" class="n">可自動修正</th>
+          <th scope="col">規則</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="name">標題</td>
+          <td class="n" data-label="條數">10</td>
+          <td class="n fix" data-label="可修正">4</td>
+          <td class="ids">MDX010 MDX011 MDX012 MDX013 MDX014 MDX015 MDX016 MDX017 MDX018 MDX019</td>
+        </tr>
+        <tr>
+          <td class="name">結構</td>
+          <td class="n" data-label="條數">7</td>
+          <td class="n fix" data-label="可修正">1</td>
+          <td class="ids">MDX080 MDX081 MDX082 MDX083 MDX084 MDX085 MDX086</td>
+        </tr>
+        <tr>
+          <td class="name">空白與換行</td>
+          <td class="n" data-label="條數">6</td>
+          <td class="n fix" data-label="可修正">5</td>
+          <td class="ids">MDX003 MDX004 MDX005 MDX006 MDX007 MDX008</td>
+        </tr>
+        <tr>
+          <td class="name">連結與圖片</td>
+          <td class="n" data-label="條數">6</td>
+          <td class="n fix zero" data-label="可修正">0</td>
+          <td class="ids">MDX070 MDX071 MDX072 MDX073 MDX074 MDX075</td>
+        </tr>
+        <tr>
+          <td class="name">清單</td>
+          <td class="n" data-label="條數">5</td>
+          <td class="n fix" data-label="可修正">2</td>
+          <td class="ids">MDX030 MDX031 MDX032 MDX033 MDX035</td>
+        </tr>
+        <tr>
+          <td class="name">表格</td>
+          <td class="n" data-label="條數">4</td>
+          <td class="n fix" data-label="可修正">2</td>
+          <td class="ids">MDX060 MDX061 MDX062 MDX063</td>
+        </tr>
+        <tr>
+          <td class="name">程式碼圍籬</td>
+          <td class="n" data-label="條數">4</td>
+          <td class="n fix" data-label="可修正">1</td>
+          <td class="ids">MDX050 MDX051 MDX052 MDX053</td>
+        </tr>
+        <tr>
+          <td class="name">強調</td>
+          <td class="n" data-label="條數">3</td>
+          <td class="n fix" data-label="可修正">2</td>
+          <td class="ids">MDX040 MDX041 MDX042</td>
+        </tr>
+        <tr>
+          <td class="name">編碼</td>
+          <td class="n" data-label="條數">3</td>
+          <td class="n fix" data-label="可修正">2</td>
+          <td class="ids">MDX001 MDX002 MDX009</td>
+        </tr>
+        <tr>
+          <td class="name">樣式</td>
+          <td class="n" data-label="條數">2</td>
+          <td class="n fix" data-label="可修正">1</td>
+          <td class="ids">MDX090 MDX091</td>
+        </tr>
+        <tr>
+          <td class="name">引言</td>
+          <td class="n" data-label="條數">1</td>
+          <td class="n fix" data-label="可修正">1</td>
+          <td class="ids">MDX020</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">完整目錄用 <code>markdown-fixer --list-rules</code> 印出；<code>--rule</code> 與 <code>--ignore-rule</code> 可以逐條開關，<code>--max-line-length</code> 與 <code>--cjk-typography</code> 預設不啟用。</p>
+</section>
+
+<section class="shell section" id="usage" aria-labelledby="usage-title">
+  <div class="section__head">
+    <h2 id="usage-title">同一份規則，三種呼叫方式。</h2>
+    <p class="section__note">同一個輸入，得到同樣的問題與同樣的文字。</p>
+  </div>
+
+  <div class="iface">
+    <div>
+      <h3>命令列</h3>
+      <p class="iface__note">一次檢查多個檔案或目錄；<code>--write</code> 只寫入明確指定的檔案。</p>
+    </div>
+    <div>
+      <figure class="code-figure">
+        <figcaption><span>常用旗標</span><button class="copy" type="button" data-copy="markdown-fixer --check README.md docs/
+markdown-fixer --write README.md docs/guide.md
+markdown-fixer --check --json docs/
+pbpaste | markdown-fixer --stdin --write --quiet
+pbpaste | markdown-fixer --stdin --detect" aria-label="複製命令列範例">複製</button></figcaption>
+        <pre><code><span class="c"># 只報告，不寫檔</span>
+markdown-fixer <span class="nb">--check</span> README.md docs/
+
+<span class="c"># 只寫入明確指定的檔案</span>
+markdown-fixer <span class="nb">--write</span> README.md docs/guide.md
+
+<span class="c"># CI 用的 JSON 輸出</span>
+markdown-fixer <span class="nb">--check</span> <span class="nb">--json</span> docs/
+
+<span class="c"># 從標準輸入讀，修正後的完整文字輸出到標準輸出</span>
+pbpaste | markdown-fixer <span class="nb">--stdin</span> <span class="nb">--write</span> <span class="nb">--quiet</span>
+
+<span class="c"># 判斷一段文字像不像 Markdown</span>
+pbpaste | markdown-fixer <span class="nb">--stdin</span> <span class="nb">--detect</span></code></pre>
+      </figure>
+      <ul class="exit">
+        <li><span class="code">0</span><span class="desc">沒有失敗的問題</span></li>
+        <li><span class="code">1</span><span class="desc">還有 warning 或 error（<code>--strict</code> 時 info 也算）</span></li>
+        <li><span class="code">2</span><span class="desc">用法、I/O 或解析錯誤</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="iface">
+    <div>
+      <h3>Rust 函式庫</h3>
+      <p class="iface__note">不做 I/O、不讀環境變數、不印東西，可以嵌進任何應用程式。片段處理與執行緒安全見 docs/library.md。</p>
+    </div>
+    <div>
+      <figure class="code-figure">
+        <figcaption><span>Cargo 相依</span><button class="copy" type="button" data-copy="cargo add markdown-fixer" aria-label="複製 cargo add 指令">複製</button></figcaption>
+        <pre><code>cargo add markdown-fixer</code></pre>
+      </figure>
+      <figure class="code-figure">
+        <figcaption><span>診斷與修正</span><button class="copy" type="button" data-copy="use markdown_fixer::{Options, diagnose, fix_document};
+
+fn main() {
+    let text = &quot;#Title\n\n-item\n&quot;;
+    let options = Options::default();
+
+    for p in diagnose(text, &amp;options) {
+        println!(&quot;{}:{} {} {}&quot;, p.line, p.column, p.rule, p.message);
+    }
+
+    let result = fix_document(text, &amp;options);
+    if result.refused {
+        eprintln!(&quot;not fixed: {}&quot;, result.reason);
+    }
+    assert_eq!(result.text, &quot;# Title\n\n- item\n&quot;);
+}" aria-label="複製 Rust 範例">複製</button></figcaption>
+        <pre><code><span class="k">use</span> markdown_fixer::{Options, diagnose, fix_document};
+
+<span class="k">fn</span> main() {
+    <span class="k">let</span> text = "#Title\n\n-item\n";
+    <span class="k">let</span> options = Options::default();
+
+    <span class="k">for</span> p <span class="k">in</span> diagnose(text, &amp;options) {
+        println!("{}:{} {} {}", p.line, p.column, p.rule, p.message);
+    }
+
+    <span class="k">let</span> result = fix_document(text, &amp;options);
+    <span class="k">if</span> result.refused {
+        eprintln!("not fixed: {}", result.reason);
+    }
+    assert_eq!(result.text, "# Title\n\n- item\n");
+}</code></pre>
+      </figure>
+    </div>
+  </div>
+
+  <div class="iface">
+    <div>
+      <h3>C ABI</h3>
+      <p class="iface__note">提供 cdylib 與 staticlib，標頭檔是手寫的 markdown_fixer.h。Swift、C#、Go、Python 都能直接呼叫，完整 API 見 docs/ffi.md。</p>
+    </div>
+    <div>
+      <figure class="code-figure">
+        <figcaption><span>從 C 呼叫</span><button class="copy" type="button" data-copy="#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &quot;markdown_fixer.h&quot;
+
+int main(void) {
+    const char *doc = &quot;#Title\n\n-item\n&quot;;
+    char *json = mdfix_diagnose(doc, strlen(doc), NULL);
+    printf(&quot;%s\n&quot;, json);
+    mdfix_string_free(json);
+    return 0;
+}" aria-label="複製 C 範例">複製</button></figcaption>
+        <pre><code><span class="k">#include</span> &lt;stdio.h&gt;
+<span class="k">#include</span> &lt;string.h&gt;
+<span class="k">#include</span> "markdown_fixer.h"
+
+<span class="k">int</span> main(<span class="k">void</span>) {
+    <span class="k">const char</span> *doc = "#Title\n\n-item\n";
+    <span class="k">char</span> *json = mdfix_diagnose(doc, strlen(doc), NULL);
+    printf("%s\n", json);
+    mdfix_string_free(json);
+    <span class="k">return</span> 0;
+}</code></pre>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="shell section" id="speed" aria-labelledby="speed-title">
+  <div class="section__head">
+    <h2 id="speed-title">單一執行檔，按熱鍵就修好剪貼簿。</h2>
+    <p class="section__note">數值取自專案 README 的本機量測。</p>
+  </div>
+  <p class="lead">沒有執行期相依，不需要 Node.js。冷啟動的延遲小到可以放在熱鍵後面。</p>
+
+  <dl class="ledger">
+    <div>
+      <dt>15 KB 片段，啟動到輸出</dt>
+      <dd>6.5<span class="unit">ms</span></dd>
+    </div>
+    <div>
+      <dt>macOS aarch64 release 執行檔</dt>
+      <dd>1.1<span class="unit">MB</span></dd>
+    </div>
+    <div>
+      <dt>執行期相依</dt>
+      <dd>0</dd>
+    </div>
+  </dl>
+  <p class="note">實際時間依機器與檔案大小而異。</p>
+
+  <div class="hotkey">
+    <p>搭配 Karabiner-Elements，按 <kbd>左 Option</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>，把剪貼簿裡的 Markdown 修正後直接貼上。設定檔與 Linux、Windows 的對應寫法都在範例目錄。</p>
+    <a href="https://github.com/doggy8088/markdown-fixer/tree/main/examples/macos" target="_blank" rel="noopener noreferrer">剪貼簿熱鍵設定</a>
+  </div>
+</section>
+
+<section class="shell section" id="install" aria-labelledby="install-title">
+  <div class="section__head">
+    <h2 id="install-title">兩行指令就開始。</h2>
+    <p class="section__note">需要 Rust 1.85 以上。</p>
+  </div>
+
+  <div class="cmd-list">
+    <div class="cmd">
+      <code>cargo install markdown-fixer-cli <span class="nb">--locked</span></code>
+      <button class="copy" type="button" data-copy="cargo install markdown-fixer-cli --locked" aria-label="複製安裝指令">複製</button>
+    </div>
+    <div class="cmd">
+      <code>markdown-fixer <span class="nb">--check</span> README.md docs/</code>
+      <button class="copy" type="button" data-copy="markdown-fixer --check README.md docs/" aria-label="複製檢查指令">複製</button>
+    </div>
+  </div>
+
+  <div class="install-actions">
+    <a class="btn" href="https://github.com/doggy8088/markdown-fixer/releases">下載預先編譯版本</a>
+    <p class="planned">macOS、Linux、Windows 的 CLI 與 C ABI 函式庫，每個檔案附 .sha256 與 SHA256SUMS。shell 安裝程式、Homebrew tap 與 npm 包裝還在規劃中。</p>
+  </div>
+
+  <div class="docs">
+    <h3>文件</h3>
+    <ul>
+      <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/docs/rules.md">規則參考</a><span class="leader" aria-hidden="true"></span><span class="tag">51 條</span></li>
+      <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/docs/cli.md">CLI 旗標與輸出</a><span class="leader" aria-hidden="true"></span><span class="tag">cli</span></li>
+      <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/docs/library.md">Rust 函式庫 API</a><span class="leader" aria-hidden="true"></span><span class="tag">library</span></li>
+      <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/docs/ffi.md">C ABI</a><span class="leader" aria-hidden="true"></span><span class="tag">ffi</span></li>
+      <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/docs/architecture.md">架構與處理流程</a><span class="leader" aria-hidden="true"></span><span class="tag">architecture</span></li>
+      <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/docs/clipboard.md">剪貼簿熱鍵</a><span class="leader" aria-hidden="true"></span><span class="tag">clipboard</span></li>
+      <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/docs/parity.md">與 Node 版的一致性</a><span class="leader" aria-hidden="true"></span><span class="tag">parity</span></li>
+      <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/docs/contributing.md">貢獻指南</a><span class="leader" aria-hidden="true"></span><span class="tag">contributing</span></li>
+    </ul>
+  </div>
+
+  <div class="ornament ornament--tailpiece endmark" aria-hidden="true"></div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="shell foot__grid">
+    <div>
+      <p class="foot__brand"><span class="wordmark__hash" aria-hidden="true">#</span>markdown-fixer <span class="ver">0.1.3</span></p>
+      <p class="foot__licence">MIT 授權 · 單一 Rust 執行檔</p>
+    </div>
+    <nav aria-label="頁尾">
+      <ul>
+        <li><a href="https://github.com/doggy8088/markdown-fixer" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://github.com/doggy8088/markdown-fixer/releases" target="_blank" rel="noopener noreferrer">Releases</a></li>
+        <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/docs/README.md" target="_blank" rel="noopener noreferrer">文件索引</a></li>
+        <li><a href="https://github.com/doggy8088/markdown-fixer/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT 授權</a></li>
+      </ul>
+    </nav>
+    <p class="foot__meta">© 2026 <a href="https://github.com/doggy8088" target="_blank" rel="noopener noreferrer">Will 保哥</a>，以 MIT 授權釋出。規則目錄與示範輸出取自 markdown-fixer 0.1.3 的實際執行結果。</p>
+  </div>
+</footer>
+
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://markdown-fixer.gh.miniasp.com/sitemap.xml
